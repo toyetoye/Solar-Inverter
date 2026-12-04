@@ -154,7 +154,7 @@ Figures from the supplier's drawing and a measured photo of the stud. Check them
 | Terminal spacing on one cell | 123.0 mm |
 | Cell thickness, which sets the link spacing | 72.0 mm |
 | Top of stud above the cell lid | about 15 mm |
-| Tightening torque | 5 N·m, set with a torque wrench on dry threads. EVE's specification (version C, table 7) gives 6 N·m as the maximum torque on the poles. The supplier quoted 8 to 10 N·m, which is above that limit |
+| Tightening torque | 5 N·m, set with a torque wrench on dry threads. EVE's specification (version C, table 7) gives 6 N·m as the maximum torque on the poles. The supplier quoted 8 to 10 N·m, which is above that limit. The owner confirmed 5 N·m on 2026-12-04 |
 
 What this fixes in the design:
 
@@ -231,7 +231,6 @@ The personal build leaves these out. Board space, connectors or mounting points 
 
 ## Open items
 
-- Ask the cell supplier which document their 8 to 10 N·m figure comes from. Until that is settled the design uses 5 N·m.
 - Confirm the coil holding voltage of the chosen grid relay from its datasheet. The reviewers' figure could not be checked.
 - Design the harness test plug.
 - Battery module board: the checks listed in `hardware/battery-module/kicad/README.md`.
