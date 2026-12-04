@@ -92,7 +92,7 @@ module = [
  ("Power path", "Link bar", 7, 1.30, "Flexible tin-plated copper, 72 mm pitch", "Commodity part for these cells"),
  ("Power path", "Module terminal bar", 2, 1.80, "Tin-plated copper", "Custom part"),
  ("Power path", "Sense or supply lead with ring", 11, 0.10, "Short flexible lead", ""),
- ("Power path", "Stud, flange nut and washer", 16, 0.15, "Thread size from the cell supplier", ""),
+ ("Power path", "Flange nut and washer", 16, 0.08, "M6, serrated flange, stainless or plated steel", "The cells come with welded M6 studs"),
  ("Power path", "Keyed power connector", 2, 4.50, "200 A energy-storage type, orange and black", ""),
  ("Mechanical", "Clear cover with standoffs", 1, 3.00, "Polycarbonate", ""),
 ]
