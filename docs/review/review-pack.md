@@ -76,11 +76,33 @@ A leg that has stopped switching is not isolated. Each output has a fuse, and ea
 #### Battery
 
 - Four identical 8-cell modules, about 26 V each, so a single module is safe to touch.
-- The cells have welded M6 studs. Link bars, sense leads and the board's supply leads go over the studs under a flange nut.
+- The cells have welded M6 studs. Link bars, sense leads and the board's supply leads go over the studs under a flange nut. Details are in "Cell terminals" below.
 - Each module has a bolt-on board carrying the link bars, sense fuses, cell-monitor chip, balancing, temperature sensors and indicators. The first-pass schematic is in `hardware/battery-module/kicad/`.
 - Modules connect with keyed power jumpers and a 6-wire data cable carrying isolated CAN and a hardware safety loop.
 - The cell-monitor chip is the independent protection layer: it can open the safety loop without the main controller.
 - The inverter's battery stage acts as the battery disconnect. There is no separate bank of disconnect transistors and no pre-charge circuit.
+
+#### Cell terminals
+
+Figures from the supplier's drawing and a measured photo of the stud. Check them with calipers on the delivered cells.
+
+| Item | Value |
+|---|---|
+| Stud | M6, welded, about 10.3 mm of thread |
+| Contact collar under the stud | 11.1 mm across, 2.0 mm high |
+| Terminal base | 16.0 mm across |
+| Terminal spacing on one cell | 123.0 mm |
+| Cell thickness, which sets the link spacing | 72.0 mm |
+| Top of stud above the cell lid | about 15 mm |
+| Tightening torque (supplier) | 8 to 10 N·m; this design uses 8 N·m, set with a torque wrench |
+
+What this fixes in the design:
+
+- The link bar sits directly on the collar. The current flows through that ring of contact, about 64 mm², which is 2.3 A/mm² at 150 A.
+- Sense and supply leads go on top of the bar, never between the bar and the collar.
+- There is room on the stud for a 2 mm bar, one lead ring and a flange nut, with about 1.5 mm of thread to spare. So: bars no thicker than 2 mm, one ring per stud, no separate washer. Where a stud needs two leads, both wires are crimped into one ring.
+- Link bars are flexible, so cell swelling does not pull on the studs. The cell datasheet allows no more than 700 N on a terminal.
+- The board and its cover must clear the nut tops, about 15 mm above the cell lid.
 
 #### Control
 
@@ -100,7 +122,7 @@ A leg that has stopped switching is not isolated. Each output has a fuse, and ea
 
 #### Open items
 
-- Cell stud length above the terminal, and the tightening torque, from the cell supplier. Welded studs break off if over-tightened.
+- Confirm with the cell supplier that 8 to 10 N·m is the limit for the stud weld, not just for an M6 thread. Welded studs break off if over-tightened.
 - Battery module board: the checks listed in `hardware/battery-module/kicad/README.md`.
 - Every candidate part needs checking against its datasheet and stock.
 
@@ -672,10 +694,10 @@ Estimated total, excluding the 32 battery cells: $983.03. Prices are volume esti
 | Electronics | Status LED, gauge LEDs, button | 1 | 0.40 |  | Set |
 | Electronics | Data connector, 6-way locking | 2 | 0.45 |  | Data in and data out |
 | Electronics | Supply transistor, diodes and small passives | 1 | 1.20 | BCP56, BAS21 | Set |
-| Power path | Link bar | 7 | 1.30 | Flexible tin-plated copper, 72 mm pitch | Commodity part for these cells |
+| Power path | Link bar | 7 | 1.30 | Flexible tin-plated copper, 72 mm pitch, 2 mm thick, 6.5 mm holes | Commodity part for these cells |
 | Power path | Module terminal bar | 2 | 1.80 | Tin-plated copper | Custom part |
 | Power path | Sense or supply lead with ring | 11 | 0.10 | Short flexible lead |  |
-| Power path | Flange nut and washer | 16 | 0.08 | M6, serrated flange, stainless or plated steel | The cells come with welded M6 studs |
+| Power path | Flange nut | 16 | 0.08 | M6, serrated flange, no separate washer | Welded M6 studs with 10.3 mm of thread; tighten to 8 N·m |
 | Power path | Keyed power connector | 2 | 4.50 | 200 A energy-storage type, orange and black |  |
 | Mechanical | Clear cover with standoffs | 1 | 3.00 | Polycarbonate |  |
 

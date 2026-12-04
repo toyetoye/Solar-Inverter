@@ -89,10 +89,10 @@ module = [
  ("Electronics", "Status LED, gauge LEDs, button", 1, 0.40, "", "Set"),
  ("Electronics", "Data connector, 6-way locking", 2, 0.45, "", "Data in and data out"),
  ("Electronics", "Supply transistor, diodes and small passives", 1, 1.20, "BCP56, BAS21", "Set"),
- ("Power path", "Link bar", 7, 1.30, "Flexible tin-plated copper, 72 mm pitch", "Commodity part for these cells"),
+ ("Power path", "Link bar", 7, 1.30, "Flexible tin-plated copper, 72 mm pitch, 2 mm thick, 6.5 mm holes", "Commodity part for these cells"),
  ("Power path", "Module terminal bar", 2, 1.80, "Tin-plated copper", "Custom part"),
  ("Power path", "Sense or supply lead with ring", 11, 0.10, "Short flexible lead", ""),
- ("Power path", "Flange nut and washer", 16, 0.08, "M6, serrated flange, stainless or plated steel", "The cells come with welded M6 studs"),
+ ("Power path", "Flange nut", 16, 0.08, "M6, serrated flange, no separate washer", "Welded M6 studs with 10.3 mm of thread; tighten to 8 N·m"),
  ("Power path", "Keyed power connector", 2, 4.50, "200 A energy-storage type, orange and black", ""),
  ("Mechanical", "Clear cover with standoffs", 1, 3.00, "Polycarbonate", ""),
 ]
