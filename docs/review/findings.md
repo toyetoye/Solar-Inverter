@@ -10,6 +10,7 @@ Nothing here has been applied to the design yet. The changes wait for the owner'
 - All but a handful are accepted. None is rejected outright; a few get a different fix from the one the reviewer suggested.
 - The design's main ideas survive: software load shedding, three in-step outputs on a shared neutral leg, the isolated battery stage, and the bolt-on battery board.
 - Three earlier claims do not survive: "no pre-charge circuit", "the battery stage is the battery disconnect", and "two grid relays are enough".
+- A later comparison with three published designs added 3 findings (B28, B29, S24) and a doubt about the stud torque. See "Comparison with published designs" below.
 - Estimated parts cost rises from about $983 to roughly $1,350 to $1,500, excluding cells. Most of the rise is transformers and inductors that were priced too low; the added safety parts are about $120.
 
 ## Changes that reverse or limit an earlier decision
@@ -88,8 +89,45 @@ Software load shedding with no output relays stays. With a hardware trip that st
 | B26 | Warning lights sit in reverse bias for life | Accepted | Series diode |
 | B27 | Charge gauge has no data source on the board | Accepted | Gauge shows the state of charge sent by the main board |
 
+## Comparison with published designs
+
+Added 2026-12-04. Three published designs were read against ours: TI's application note on cell balancing with this monitor chip (SLUAA81A), the Libre Solar BMS C1 (an open-hardware 16-cell monitor board built on the same chip, schematic revision 0.4.2), and TI's 10 kW single-phase hybrid inverter reference design (TIDA-010938, design guide TIDUF64C).
+
+### New findings
+
+| ID | Finding | Source | Proposed change |
+|---|---|---|---|
+| B28 | The balancing transistors have no gate protection. TI's circuit puts a resistor in series with each gate and a Zener diode from gate to source. TI's reason: when the pack is short-circuited or the short is released, the sense filter holds the chip pin still while the cell terminal jumps, and the difference lands on the gate | SLUAA81A, figure 2-4 and section 2.2 | Add a 1 kΩ gate resistor and a gate-to-source Zener to each of the 8 balancing transistors. 16 small parts per board, about $0.30 |
+| B29 | TI says FETs suit cells that balance near 4 V, and suggests ordinary (bipolar) transistors where balancing must work at lower cell voltages. Our cells balance at 3.4 to 3.5 V, which leaves 1.3 to 1.5 V of gate drive. This is the same weakness as B18, with a second way out | SLUAA81A, sections 2.2 and 2.4 | Keep the FET if a part specified at 1.2 V gate drive passes the bench test. Otherwise use a PNP transistor, which needs only 0.7 V, and accept a lower balancing current |
+| S24 | The filter capacitors from the AC lines to earth add a standing leakage current of their own. TI keeps the total to 13.6 nF for this reason | TIDUF64C, section on Y capacitors | Set a limit on total capacitance to earth in the output filter, and count it in the leakage budget of S1 |
+
+### Points that confirm findings already listed
+
+- **S1, leakage.** TI gives up to 200 nF per kWp of array capacitance in wet weather, and builds its output stage so the array sees no switching-frequency or stepped voltage. It also splits the output inductor between both lines. Our revised neutral leg follows the same rule. For the 14.4 kWp array the system review assumed, the worst wet-weather figure is about 2.9 µF, which at 36 to 60 mA per µF is 100 to 170 mA of steady 50 Hz leakage. An ordinary 30 mA household protective switch ahead of the inverter would trip on that; the installation needs the type intended for solar inverters.
+- **S4, grid relays.** TI measures voltage on both sides of the output relay so the inverter can match the grid before closing. The same two measurements are what the welded-contact check needs.
+- **S5, pre-charge.** TI fits a relay with a pre-charge circuit at the battery input for the reason the review gave.
+- **S11, rail capacitors.** TI's sizing rule gives our rail about 20 V of peak-to-peak 100 Hz ripple at 12 kW (TI designs for 44 V). Voltage ripple is not the limit; ripple current in the capacitors is, as S11 says.
+- **S3, an independent way to open the pack.** The Libre Solar board has an output that blows a fuse at the pack positive if its switches fail shorted. Our equivalent is the breaker trip coil.
+- **B11, wake path.** The Libre Solar board wakes the chip with a push button and has a dedicated wake signal to its processor. Ours has neither yet.
+- **B19.** TI states that neighbouring cells cannot be balanced together in the chip's automatic mode.
+
+### A second opinion on B6
+
+The Libre Solar board keeps a separate sense lead to the first cell's negative terminal. It runs through the usual input resistor, with two diodes that hold the chip's lowest input close to ground. That is the arrangement we drew, plus a series resistor that limits the current if leads are swapped. B6 proposes removing the lead instead. Both work. Removing the lead is simpler and costs about 1 mV of accuracy on cell 1; keeping it with a resistor and two diodes costs three parts and keeps the accuracy. Decide when the fixes are applied.
+
+### Cell stud torque
+
+The supplier quoted 8 to 10 N·m. The EVE specification we hold does not give a torque. Search summaries of builder forum threads report welded M6 studs on these cells stripping or snapping at 8 N·m, and common practice of 4 to 6 N·m. The threads themselves could not be read (the forum blocks automated access), so this is second-hand. A snapped stud scraps a cell, and joint resistance changes little between 5 and 8 N·m. Proposed: tighten to 5 N·m unless the supplier confirms in writing that 8 to 10 N·m applies to the welded-stud version of the cell.
+
+### Sources
+
+- TI SLUAA81A, Cell Balancing With BQ769x2 Battery Monitors: https://www.ti.com/lit/pdf/sluaa81
+- Libre Solar BMS C1: https://github.com/LibreSolar/bms-c1 and https://libre.solar/bms-c1/manual/
+- TI TIDA-010938 design guide TIDUF64C: https://www.ti.com/lit/pdf/tiduf64
+
 ## Questions for the owner
 
 1. Approve the changes above as a batch?
 2. Solar strings: 8 panels (450 V limit), or 9 panels with higher-rated capacitors?
 3. Which country will this be installed in, and is it a personal build or a product for sale? The grid rules and the amount of certification work depend on it.
+4. Lower the stud torque to 5 N·m until the supplier confirms 8 to 10 N·m in writing for the welded-stud cell?
