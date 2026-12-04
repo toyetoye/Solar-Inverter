@@ -1,34 +1,73 @@
-# Review findings and proposed changes
+# Review findings and what was done about them
 
-Two independent red-team reviews were run on 2026-12-04. The full reports are in `red-team-system.md` and `red-team-battery-module.md`. This file gives the designer's verdict on each finding and the change proposed.
+Two independent red-team reviews were run on 2026-12-04, followed by a comparison with three published designs and two outside reviews (GPT and Gemini). The full reports are in `red-team-system.md`, `red-team-battery-module.md`, `outside-review-gpt.md` and `outside-review-gemini.md`. This file gives the designer's verdict on each finding.
 
-Apart from the stud torque and the removal of thread-locking compound, nothing here has been applied to the design yet. The changes wait for the owner's approval.
+The owner approved all accepted changes on 2026-12-04. They are now applied as Revision B: the design summary, the battery board schematic (revision 0.2), the battery-stage simulation and the parts list.
 
 ## Summary
 
-- 50 findings: 23 at system level (S1 to S23) and 27 on the battery module board (B1 to B27).
-- All but a handful are accepted. None is rejected outright; a few get a different fix from the one the reviewer suggested.
-- The design's main ideas survive: software load shedding, three in-step outputs on a shared neutral leg, the isolated battery stage, and the bolt-on battery board.
-- Three earlier claims do not survive: "no pre-charge circuit", "the battery stage is the battery disconnect", and "two grid relays are enough".
-- A later comparison with three published designs added 3 findings (B28, B29, S24) and a doubt about the stud torque. See "Comparison with published designs" below.
-- Two outside reviews (GPT and Gemini) added 21 findings (S25 to S35, B30 to B40), corrected three earlier ones, and both recommend a different output stage. See "Outside reviews" below.
-- Estimated parts cost rises from about $983 to about $1,700, excluding cells (an earlier rough figure was $1,350 to $1,500). Most of the rise is transformers and inductors that were priced too low; the added safety parts are about $120.
+- 75 findings: 35 at system level (S1 to S35) and 40 on the battery module board (B1 to B40).
+- All but a handful were accepted. None was rejected outright; a few got a different fix from the one the reviewer suggested.
+- What survives from the first design: the isolated two-way battery stage, the rail that follows the battery, the bolt-on battery board, and load shedding decided by software.
+- What did not survive: "no pre-charge circuit", "the battery stage is the battery disconnect", "two grid relays are enough", "no output relays", and the three output legs with a shared 50 Hz neutral leg.
+- Parts cost rose from $983 to $1,566, excluding cells. Most of the rise is transformers, inductors and the heatsink, which were priced too low. The added safety parts are a smaller share.
 
-## Changes that reverse or limit an earlier decision
+## Owner's decisions
 
-| Earlier decision | What changes | Why |
+| Question | Decision |
+|---|---|
+| Output stage | One bridge feeding a shared AC bus, with a relay per output |
+| Battery disconnect | A contactor, not a trip coil on the breaker |
+| Reversed-cell protection | A keyed harness plug, checked with a separate test plug |
+| Remaining accepted changes | Apply all |
+| Solar strings | 9 panels, 500 V limit, so rail capacitors are series pairs rated 630 V |
+| Build type | Personal build now, product later: leave out certification extras but keep space for them |
+| Country | Nigeria |
+
+## What Revision B changed
+
+| Earlier decision | Revision B | Findings |
 |---|---|---|
-| No battery disconnect | The battery breaker gets a trip coil driven by the safety loop, and each battery stage gets its own fuse | A partial fault on the battery side draws less than the 200 A main fuse needs, and the battery boards had no way to open the circuit (S3, S14, B3) |
-| No pre-charge | A resistor with a small relay charges the battery-side capacitors before the breaker closes | Connecting the pack directly gives a surge of 2,000 to 4,000 A (S5) |
-| Two grid relays | Four relay contacts, two in live and two in neutral, plus a relay that bonds neutral to earth off-grid | A single welded contact must not be able to back-feed the grid (S4) |
-| Neutral leg switches at 50 Hz | The neutral leg gets an inductor and fast transistors and moves gradually | A 50 Hz snap puts a 380 to 470 V step on the solar array 100 times a second and drives leakage current to earth (S1) |
-| Solar input 500 V maximum | Either strings limited to 450 V open-circuit, or higher-rated rail capacitors | 500 V capacitors have no margin at 500 V (S10). Owner's choice |
-| Rail follows the battery, 380 to 470 V | Still follows, but never below about 415 V while the grid is connected, and never below what the solar strings need | 380 V is below what a high grid needs (S9) |
-| One safety loop | Two loops, charge-permit and discharge-permit, on an 8-wire cable | One loop makes a full or cold battery cut the house off (B2) |
-| Reversed-cell protection by clamp and light | Add an arming plug: the monitor chip is connected only after every warning light is dark | The clamp does not keep the chip within its limit, and it switches on the balancer of the cell below (B4, B5, B7) |
-| Separate sense and supply leads at the negative end | One lead at the negative end, with the chip's lowest input tied to ground on the board as the datasheet requires | The datasheet forbids arbitrary connection order otherwise (B6) |
+| Three output legs sharing a 50 Hz neutral leg; no output relays | One 12 kVA bridge with freewheel switches, a shared AC bus, a relay and fuse per output | S1, S2, S15, S17, S25, S26 |
+| No battery disconnect | Contactor that opens on loss of signal, pilot contact in the plug, fuse per stage, hardware over-voltage and over-current trips | S3, S5, S14, S32, B3 |
+| No pre-charge | Pre-charge resistor and relay, with a reverse-polarity lockout | S5 |
+| Two grid relays | Four relays with a welded-contact check, a monitored neutral-to-earth relay, a grid fuse | S4, S33 |
+| Solar input feeds 500 V capacitors | Rail capacitors in series pairs rated 630 V; DC isolator switch; switched discharge resistor; trip at 520 V | S10, S11, S28 |
+| Rail 380 to 470 V | Rail 420 to 470 V | S8, S9 |
+| Three 4 kW battery stages | Three 4.3 kW stages with film capacitors, blocking capacitors and a DC-reading current sensor | S6, S7, S8, S27, S34 |
+| Battery stage timed by two controllers | The battery-side controller times every bridge | S20 |
+| One safety loop on a 6-wire cable | Charge-permit and discharge-permit loops on an 8-wire cable, closed by an end plug | B2, B9, B15, B30, B34 |
+| Sense pads, on-board fuses, warning lights and clamp diodes | One keyed harness plug with a fuse at every stud; test plug | B1, B4, B5, B7, B12, B26, B31, B32, B38 |
+| Separate sense and supply leads at the negative end | One negative lead; the chip's lowest input tied to ground through its input resistor | B6 |
+| FET balancing switches | PNP transistors with a base resistor and protection diode | B18, B28, B29 |
+| 32-pin processor on its internal oscillator | 48-pin processor with a crystal | B17, B23 |
+| Basic-insulation CAN part | Reinforced part; 8 mm parts across the barrier | B16 |
+| No wake path | Wake from the button and from the data cable | B11 |
 
-Software load shedding with no output relays stays. With a hardware trip that stops all switching, a failed output transistor leaves no path for DC to reach a load (S2).
+## Where each finding now stands
+
+| Status | Findings |
+|---|---|
+| In the design summary and parts list (Revision B) | S1 to S6, S8 to S15, S17, S20 to S22, S24 to S28, S31 to S35 |
+| In the simulation rework | S7, S8, S19, S29, S30. Not done: a core that can saturate |
+| In the battery board schematic, revision 0.2 | B1, B2, B4 to B7, B9, B11, B12, B15 to B18, B21 to B23, B25, B26, B28 to B32, B34 to B38 |
+| Chip settings, listed in the schematic's README | B8, B10, B14, B19, B33 |
+| Firmware requirements, listed in the design summary | S16, S23, S29 (burst mode), B5, B13, B19, B20, B24, B27, B40 |
+| Bench tests still to do | B8, B18, B19, B40, S34 |
+| Left for a product version, with space kept | S18, and the second protector, heat barriers, metal enclosure and arc detection |
+| Done earlier | B39 and the stud torque |
+| Still open | S33: the relay's coil holding voltage is unconfirmed. The harness test plug is not designed. The main unit has no schematic yet |
+
+Some fixes differ from the "Proposed change" column in the tables below, which is kept as first written:
+
+- **S1, S2, S17.** Replaced by the single bridge and output relays.
+- **S3, S14.** A contactor replaces the breaker trip coil.
+- **S9, S10.** One rail rule, 420 to 470 V. The hardware trip is at 520 V, not 490 V, because a cold unloaded string may lift the rail to 500 V.
+- **S11.** Sixteen capacitors in series pairs, not ten in parallel.
+- **B3.** An open loop with current in the forbidden direction opens the contactor.
+- **B4, B5, B7.** The harness plug and test plug replace the arming plug and warning lights.
+- **B17.** The 48-pin processor, because the 32-pin one has no crystal pins.
+- **B25.** 2.2 nF on each temperature input. The chip's datasheet limits this capacitor to under 4 nF, so the 100 nF first suggested would have been wrong.
 
 ## System-level findings
 
@@ -201,8 +240,11 @@ Not adopted from Gemini: removing the bypass diodes (the boost diode still feeds
 | After the first two reviews (rough) | $1,350 to $1,500 |
 | Gemini, line by line with part numbers | $1,759, or about $1,666 for a personal build with 450 V strings |
 | GPT, revision B | $6,971 (range $5,212 to $10,077) |
+| Revision B parts list, as applied | $1,566 |
 
-GPT's figure includes two battery contactors, a second monitor chip per module, contactors and insulation monitoring on each solar input, and a separate charger. Its spreadsheet was not supplied, so the lines cannot be checked. Gemini's list is the closest to this design with the accepted fixes. Plan on about $1,700.
+GPT's figure includes two battery contactors, a second monitor chip per module, contactors and insulation monitoring on each solar input, and a separate charger. Its spreadsheet was not supplied, so the lines cannot be checked.
+
+The Revision B list uses Gemini's prices for most lines. It is about $190 lower than Gemini's total because this personal build leaves out the metal battery enclosure, the heat barriers and the string fuses, and uses a lower-cost earth-leakage sensor and battery switch.
 
 ### Decision: the output stage
 
@@ -216,11 +258,4 @@ What the change gives up: outputs 1 and 2 would no longer be fed through the inv
 
 Recommendation: change. Software still decides what to shed; a relay carries it out.
 
-## Questions for the owner
-
-1. Output stage: keep three legs, or change to one bridge with a relay per output (recommended)?
-2. Battery disconnect: change the trip coil to a contactor (recommended)?
-3. Reversed-cell protection: change to a keyed harness plug with a separate test plug (recommended)?
-4. Approve the remaining accepted changes as a batch?
-5. Solar strings: 8 panels (450 V limit), or 9 panels with higher-rated capacitors?
-6. Which country will this be installed in, and is it a personal build or a product for sale? The grid rules and the amount of certification work depend on it.
+The owner chose the single bridge. See "Owner's decisions" at the top.

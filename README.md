@@ -4,17 +4,18 @@ A 12 kW hybrid solar inverter with a built-in battery management system, designe
 
 ## Status
 
-Early design. Nothing here has been built or tested on hardware yet. Every schematic, part choice and cost is a first pass and needs review by an experienced power-electronics engineer before any board is powered from a battery pack, a solar string or the mains.
+Early design, Revision B. Nothing here has been built or tested on hardware yet. The design has been through four reviews by AI models (see `docs/review/`), and their fixes are applied. It still needs review by an experienced power-electronics engineer before any board is powered from a battery pack, a solar string or the mains.
 
 ## What is in this repository
 
 | Folder | Contents |
 |---|---|
 | `docs/` | The design as agreed so far |
+| `docs/review/` | The reviews, the verdict on each finding, and a pack to hand to another reviewer |
 | `bom/` | Parts list with estimated costs, and the script that generates it |
 | `hardware/battery-module/layout/` | The 8-cell battery module board: concept drawing of the board on the cells |
-| `hardware/battery-module/kicad/` | The 8-cell battery module board: first-pass schematic (KiCad, with a PDF copy) |
-| `sim/battery-stage/` | Circuit simulation of one 4 kW battery stage, with results |
+| `hardware/battery-module/kicad/` | The 8-cell battery module board: schematic, revision 0.2 (KiCad, with a PDF copy) |
+| `sim/battery-stage/` | Circuit simulation of one 4.3 kW battery stage, with results |
 
 ## Build order
 

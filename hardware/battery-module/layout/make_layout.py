@@ -52,8 +52,6 @@ for i in range(N):
         plus = topPlus if side == -1 else not topPlus
         a(f'<circle cx="{X(xc)}" cy="{Y(side*TS/2)}" r="{8*S}" fill="{"#c0392b" if plus else "#222"}" stroke="#fff" stroke-width="2"/>')
         a(f'<text x="{X(xc)}" y="{Y(side*TS/2)+7}" font-size="20" font-weight="bold" text-anchor="middle" fill="#fff">{"+" if plus else "−"}</text>')
-    # reversed-cell LED
-    a(f'<circle cx="{X(xc+24)}" cy="{Y(-TS/2+22)}" r="5" fill="#ff3b30" stroke="#7a0d08" stroke-width="1"/>')
 # electronics blocks on side B rail / rungs
 def block(xmm, ymm, wmm, hmm, label, fill="#1b2a41"):
     a(f'<rect x="{X(xmm)}" y="{Y(ymm)}" width="{wmm*S}" height="{hmm*S}" rx="4" fill="{fill}" stroke="#000" stroke-width="1"/>')
@@ -65,6 +63,7 @@ vblock(4*T, "monitor chip", "#1b2a41")
 vblock(2*T, "data in", "#3355aa")
 vblock(6*T, "data out", "#3355aa")
 vblock(5*T, "status + gauge", "#555")
+vblock(3*T, "harness plug", "#8e44ad")
 # dimensions
 def hdim(x0, x1, ymm, label):
     y = Y(ymm)
@@ -86,7 +85,7 @@ a(f'<text x="{X(0)}" y="{Y(W/2+22)}" font-size="15" fill="#1d5c39" font-weight="
 ly = MY + W*S + 75
 items = [("#2e8b57", "Board (ladder shape, open over every vent)"), ("#d98a2b", "Link bars, floating, carry the current"),
          ("#c0392b", "Positive terminal"), ("#222", "Negative terminal"),
-         ("#ff3b30", "Reversed-cell LED (one per cell)"), ("#e8501c", "Keyed power connectors (+ orange, − black)")]
+         ("#8e44ad", "Harness plug: ten fused leads from the studs"), ("#e8501c", "Keyed power connectors (+ orange, − black)")]
 for k, (c, t) in enumerate(items):
     lx = MX + (k % 2) * 560; yy = ly + (k // 2) * 34
     a(f'<rect x="{lx}" y="{yy-15}" width="26" height="18" rx="3" fill="{c}" stroke="#333"/>')

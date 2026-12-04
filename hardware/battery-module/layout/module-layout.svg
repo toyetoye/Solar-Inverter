@@ -52,42 +52,34 @@
 <text x="242.0" y="207.7" font-size="20" font-weight="bold" text-anchor="middle" fill="#fff">+</text>
 <circle cx="242.0" cy="446.7" r="16.0" fill="#222" stroke="#fff" stroke-width="2"/>
 <text x="242.0" y="453.7" font-size="20" font-weight="bold" text-anchor="middle" fill="#fff">−</text>
-<circle cx="290.0" cy="244.7" r="5" fill="#ff3b30" stroke="#7a0d08" stroke-width="1"/>
 <circle cx="386.0" cy="200.7" r="16.0" fill="#222" stroke="#fff" stroke-width="2"/>
 <text x="386.0" y="207.7" font-size="20" font-weight="bold" text-anchor="middle" fill="#fff">−</text>
 <circle cx="386.0" cy="446.7" r="16.0" fill="#c0392b" stroke="#fff" stroke-width="2"/>
 <text x="386.0" y="453.7" font-size="20" font-weight="bold" text-anchor="middle" fill="#fff">+</text>
-<circle cx="434.0" cy="244.7" r="5" fill="#ff3b30" stroke="#7a0d08" stroke-width="1"/>
 <circle cx="530.0" cy="200.7" r="16.0" fill="#c0392b" stroke="#fff" stroke-width="2"/>
 <text x="530.0" y="207.7" font-size="20" font-weight="bold" text-anchor="middle" fill="#fff">+</text>
 <circle cx="530.0" cy="446.7" r="16.0" fill="#222" stroke="#fff" stroke-width="2"/>
 <text x="530.0" y="453.7" font-size="20" font-weight="bold" text-anchor="middle" fill="#fff">−</text>
-<circle cx="578.0" cy="244.7" r="5" fill="#ff3b30" stroke="#7a0d08" stroke-width="1"/>
 <circle cx="674.0" cy="200.7" r="16.0" fill="#222" stroke="#fff" stroke-width="2"/>
 <text x="674.0" y="207.7" font-size="20" font-weight="bold" text-anchor="middle" fill="#fff">−</text>
 <circle cx="674.0" cy="446.7" r="16.0" fill="#c0392b" stroke="#fff" stroke-width="2"/>
 <text x="674.0" y="453.7" font-size="20" font-weight="bold" text-anchor="middle" fill="#fff">+</text>
-<circle cx="722.0" cy="244.7" r="5" fill="#ff3b30" stroke="#7a0d08" stroke-width="1"/>
 <circle cx="818.0" cy="200.7" r="16.0" fill="#c0392b" stroke="#fff" stroke-width="2"/>
 <text x="818.0" y="207.7" font-size="20" font-weight="bold" text-anchor="middle" fill="#fff">+</text>
 <circle cx="818.0" cy="446.7" r="16.0" fill="#222" stroke="#fff" stroke-width="2"/>
 <text x="818.0" y="453.7" font-size="20" font-weight="bold" text-anchor="middle" fill="#fff">−</text>
-<circle cx="866.0" cy="244.7" r="5" fill="#ff3b30" stroke="#7a0d08" stroke-width="1"/>
 <circle cx="962.0" cy="200.7" r="16.0" fill="#222" stroke="#fff" stroke-width="2"/>
 <text x="962.0" y="207.7" font-size="20" font-weight="bold" text-anchor="middle" fill="#fff">−</text>
 <circle cx="962.0" cy="446.7" r="16.0" fill="#c0392b" stroke="#fff" stroke-width="2"/>
 <text x="962.0" y="453.7" font-size="20" font-weight="bold" text-anchor="middle" fill="#fff">+</text>
-<circle cx="1010.0" cy="244.7" r="5" fill="#ff3b30" stroke="#7a0d08" stroke-width="1"/>
 <circle cx="1106.0" cy="200.7" r="16.0" fill="#c0392b" stroke="#fff" stroke-width="2"/>
 <text x="1106.0" y="207.7" font-size="20" font-weight="bold" text-anchor="middle" fill="#fff">+</text>
 <circle cx="1106.0" cy="446.7" r="16.0" fill="#222" stroke="#fff" stroke-width="2"/>
 <text x="1106.0" y="453.7" font-size="20" font-weight="bold" text-anchor="middle" fill="#fff">−</text>
-<circle cx="1154.0" cy="244.7" r="5" fill="#ff3b30" stroke="#7a0d08" stroke-width="1"/>
 <circle cx="1250.0" cy="200.7" r="16.0" fill="#222" stroke="#fff" stroke-width="2"/>
 <text x="1250.0" y="207.7" font-size="20" font-weight="bold" text-anchor="middle" fill="#fff">−</text>
 <circle cx="1250.0" cy="446.7" r="16.0" fill="#c0392b" stroke="#fff" stroke-width="2"/>
 <text x="1250.0" y="453.7" font-size="20" font-weight="bold" text-anchor="middle" fill="#fff">+</text>
-<circle cx="1298.0" cy="244.7" r="5" fill="#ff3b30" stroke="#7a0d08" stroke-width="1"/>
 <rect x="730.0" y="255.7" width="32.0" height="136.0" rx="4" fill="#1b2a41" stroke="#000" stroke-width="1"/>
 <text transform="translate(751.0,323.7) rotate(-90)" font-size="14" text-anchor="middle" fill="#fff">monitor chip</text>
 <rect x="442.0" y="255.7" width="32.0" height="136.0" rx="4" fill="#3355aa" stroke="#000" stroke-width="1"/>
@@ -96,6 +88,8 @@
 <text transform="translate(1039.0,323.7) rotate(-90)" font-size="14" text-anchor="middle" fill="#fff">data out</text>
 <rect x="874.0" y="255.7" width="32.0" height="136.0" rx="4" fill="#555" stroke="#000" stroke-width="1"/>
 <text transform="translate(895.0,323.7) rotate(-90)" font-size="14" text-anchor="middle" fill="#fff">status + gauge</text>
+<rect x="586.0" y="255.7" width="32.0" height="136.0" rx="4" fill="#8e44ad" stroke="#000" stroke-width="1"/>
+<text transform="translate(607.0,323.7) rotate(-90)" font-size="14" text-anchor="middle" fill="#fff">harness plug</text>
 <line x1="170.0" y1="118.0" x2="1322.0" y2="118.0" stroke="#111" stroke-width="1.5"/>
 <line x1="170.0" y1="110.0" x2="170.0" y2="126.0" stroke="#111" stroke-width="1.5"/>
 <line x1="1322.0" y1="110.0" x2="1322.0" y2="126.0" stroke="#111" stroke-width="1.5"/>
@@ -122,8 +116,8 @@
 <text x="206" y="606.4" font-size="17" fill="#222">Positive terminal</text>
 <rect x="730" y="591.4" width="26" height="18" rx="3" fill="#222" stroke="#333"/>
 <text x="766" y="606.4" font-size="17" fill="#222">Negative terminal</text>
-<rect x="170" y="625.4" width="26" height="18" rx="3" fill="#ff3b30" stroke="#333"/>
-<text x="206" y="640.4" font-size="17" fill="#222">Reversed-cell LED (one per cell)</text>
+<rect x="170" y="625.4" width="26" height="18" rx="3" fill="#8e44ad" stroke="#333"/>
+<text x="206" y="640.4" font-size="17" fill="#222">Harness plug: ten fused leads from the studs</text>
 <rect x="730" y="625.4" width="26" height="18" rx="3" fill="#e8501c" stroke="#333"/>
 <text x="766" y="640.4" font-size="17" fill="#222">Keyed power connectors (+ orange, − black)</text>
 <text x="170" y="680.4" font-size="15" fill="#555">Vent outline is approximate (about 31 × 19 mm at the centre of each cell, from the datasheet drawing).</text>
