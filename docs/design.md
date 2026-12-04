@@ -53,7 +53,7 @@ Figures from the supplier's drawing and a measured photo of the stud. Check them
 | Terminal spacing on one cell | 123.0 mm |
 | Cell thickness, which sets the link spacing | 72.0 mm |
 | Top of stud above the cell lid | about 15 mm |
-| Tightening torque (supplier) | 8 to 10 N·m; this design uses 8 N·m, set with a torque wrench |
+| Tightening torque | 5 N·m, set with a torque wrench on dry threads. EVE's specification (version C, table 7) gives 6 N·m as the maximum torque on the poles. The supplier quoted 8 to 10 N·m, which is above that limit |
 
 What this fixes in the design:
 
@@ -81,6 +81,6 @@ What this fixes in the design:
 
 ## Open items
 
-- Confirm with the cell supplier that 8 to 10 N·m is the limit for the stud weld, not just for an M6 thread. Welded studs break off if over-tightened.
+- Ask the cell supplier which document their 8 to 10 N·m figure comes from. EVE's own specification gives 6 N·m maximum, and welded studs break off if over-tightened. Until that is settled the design uses 5 N·m.
 - Battery module board: the checks listed in `hardware/battery-module/kicad/README.md`.
 - Every candidate part needs checking against its datasheet and stock.

@@ -2,7 +2,7 @@
 
 Two independent red-team reviews were run on 2026-12-04. The full reports are in `red-team-system.md` and `red-team-battery-module.md`. This file gives the designer's verdict on each finding and the change proposed.
 
-Nothing here has been applied to the design yet. The changes wait for the owner's approval, and for any further outside reviews.
+Apart from the stud torque and the removal of thread-locking compound, nothing here has been applied to the design yet. The changes wait for the owner's approval.
 
 ## Summary
 
@@ -11,7 +11,8 @@ Nothing here has been applied to the design yet. The changes wait for the owner'
 - The design's main ideas survive: software load shedding, three in-step outputs on a shared neutral leg, the isolated battery stage, and the bolt-on battery board.
 - Three earlier claims do not survive: "no pre-charge circuit", "the battery stage is the battery disconnect", and "two grid relays are enough".
 - A later comparison with three published designs added 3 findings (B28, B29, S24) and a doubt about the stud torque. See "Comparison with published designs" below.
-- Estimated parts cost rises from about $983 to roughly $1,350 to $1,500, excluding cells. Most of the rise is transformers and inductors that were priced too low; the added safety parts are about $120.
+- Two outside reviews (GPT and Gemini) added 21 findings (S25 to S35, B30 to B40), corrected three earlier ones, and both recommend a different output stage. See "Outside reviews" below.
+- Estimated parts cost rises from about $983 to about $1,700, excluding cells (an earlier rough figure was $1,350 to $1,500). Most of the rise is transformers and inductors that were priced too low; the added safety parts are about $120.
 
 ## Changes that reverse or limit an earlier decision
 
@@ -117,7 +118,7 @@ The Libre Solar board keeps a separate sense lead to the first cell's negative t
 
 ### Cell stud torque
 
-The supplier quoted 8 to 10 N·m. The EVE specification we hold does not give a torque. Search summaries of builder forum threads report welded M6 studs on these cells stripping or snapping at 8 N·m, and common practice of 4 to 6 N·m. The threads themselves could not be read (the forum blocks automated access), so this is second-hand. A snapped stud scraps a cell, and joint resistance changes little between 5 and 8 N·m. Proposed: tighten to 5 N·m unless the supplier confirms in writing that 8 to 10 N·m applies to the welded-stud version of the cell.
+The supplier quoted 8 to 10 N·m. The EVE specification we hold does not give a torque. Search summaries of builder forum threads report welded M6 studs on these cells stripping or snapping at 8 N·m, and common practice of 4 to 6 N·m. The threads themselves could not be read (the forum blocks automated access), so this is second-hand. A snapped stud scraps a cell, and joint resistance changes little between 5 and 8 N·m. Proposed: tighten to 5 N·m unless the supplier confirms in writing that 8 to 10 N·m applies to the welded-stud version of the cell. (Settled later: EVE's specification gives 6 N·m maximum. See "Outside reviews".)
 
 ### Sources
 
@@ -125,9 +126,101 @@ The supplier quoted 8 to 10 N·m. The EVE specification we hold does not give a 
 - Libre Solar BMS C1: https://github.com/LibreSolar/bms-c1 and https://libre.solar/bms-c1/manual/
 - TI TIDA-010938 design guide TIDUF64C: https://www.ti.com/lit/pdf/tiduf64
 
+## Outside reviews: GPT and Gemini
+
+Added 2026-12-04. Two outside models reviewed the same pack independently, then checked the findings above. Gemini was used in place of Kimi. Their full answers are in `outside-review-gpt.md` and `outside-review-gemini.md`.
+
+### Where they agree with the earlier reviews
+
+Both found, without seeing the earlier list: the missing battery disconnect and pre-charge (S3, S5), leakage from the 50 Hz neutral leg (S1), pulsed DC from a shorted output transistor (S2), the need for four grid contacts and a neutral-to-earth relay (S4), the safety loop's dependence on chip settings and its faults that fail closed (B8, B9, B10), the reversed-cell clamp exceeding the chip's limit (B4), the missing wake path (B11), overloaded battery-side capacitors (S6), no margin on the rail capacitors (S10, S11), a 380 V rail being too low on a high grid (S9), thin gate drive on the balancing transistors (B18), and a parts cost that is too low (S21).
+
+### Claims checked against primary sources
+
+| Claim | Checked against | Result |
+|---|---|---|
+| EVE gives 6 N·m as the maximum torque on the poles (GPT) | EVE specification PBRI-LF280K-D06-01 version C, table 7 | Confirmed. The supplier's 8 to 10 N·m is above the maker's limit. The design and parts list now say 5 N·m on dry threads |
+| The 32-pin processor has no pins for a main crystal (both) | KiCad pin lists for the 32-pin and 48-pin versions | Confirmed. The 32-pin part has only the low-speed crystal pins. B17's "add a crystal" cannot be done on this package |
+| The monitor chip's default over-voltage limit is about 4.35 V and its fault outputs are off by default (both) | Datasheet text read earlier | Consistent with B8 and B10 |
+| The grid relay maker requires the coil voltage to be reduced after pull-in (Gemini) | Not checked; the datasheet could not be fetched | Treat as likely; verify when the relay is chosen |
+
+The same EVE table gives 700 N as the maximum push on a pole, and recommends the poles as the place to measure cell temperature.
+
+### New findings
+
+| ID | Finding | From | Verdict and proposed change |
+|---|---|---|---|
+| S25 | Both reviewers would replace the three output legs and neutral leg with one inverter bridge feeding a common AC bus, with a relay per output and the grid relays on the same bus | Both | Owner's decision. See "Decision: the output stage" below |
+| S26 | Outputs are rated in kW at a power factor of 1. At 0.8 the neutral carries 65 A RMS and 92 A peak, not 52 A, and each output's inductor and fuse is over its figure. The 6 kW leg draws 29 A at a low grid (207 V) against a 28 A inductor | Both | Accepted. Rate each output in kVA with a stated power factor and peak factor; rate inductors by saturation current with margin |
+| S27 | The battery alone cannot give 12 kW of AC. Three 4 kW stages deliver 12 kW to the rail before output-stage loss, and at 80 V the pack current would be 157 to 167 A against a 160 A bar and the cells' standard rate of 140 A | Both | Accepted. State the battery-only rating (about 11.5 kW, less below 90 V), or size each stage for 4.3 kW |
+| S28 | The solar strings feed the rail through the boost diodes whenever the sun is up, with everything switched off. The $0.50 discharge resistor cannot empty the rail (560 J at 500 V) in a safe time | Both | Accepted. A DC isolator switch on the solar inputs; a switched discharge resistor with a stated discharge time; the hardware over-voltage trip of S10 |
+| S29 | Our own results show the phase shift going negative for +400 W at 117 V. Dead time reverses the control direction near zero power, so a simple controller would hunt | Both | Accepted. Add a second control variable or burst operation at light load, and simulate it |
+| S30 | Simulation errors: switch resistance is 10 mΩ where the comment says 6 mΩ; the loss column includes battery resistance although the note says it does not; transistor capacitance is 3 to 4 times too low, so soft switching is overstated | Both | Accepted. Fix with the rework in S19 |
+| S31 | Start-up is undefined: the rail-fed start-up supply is "optional", and nothing says how a pack that has tripped on low voltage is recharged | Gemini | Accepted. Make the start-up supply mandatory and write the start-up sequence |
+| S32 | Nothing in hardware trips on pack over-current. The monitor chips' current inputs are grounded by design | GPT | Accepted. A latching comparator pair on the pack shunt that removes gate-drive power and opens the disconnect |
+| S33 | Grid relay coils held at full voltage overheat | Gemini | Accepted pending the datasheet check. A coil driver that drops to holding voltage; it also saves about 2 W |
+| S34 | 200 V battery-side transistors at 117 V have little room for the turn-off spike | Gemini | Partly accepted. Keep 200 V parts; require a measured peak below 160 V, or move to 250 V parts |
+| S35 | Full-load loss is 0.7 to 1.3 kW. The $25 heatsink and fans cannot remove it | Gemini | Accepted. Thermal budget and realistic price, with S21 |
+| B30 | The safety loop can never close: nothing joins loop-out to loop-return at the last module, and no end plug is in the parts list | Both | Accepted. An end plug for the last module that closes the loops through the end-of-line resistors of B9 and terminates the data bus |
+| B31 | A reversed cell also drives 0.3 to 0.4 A through its balancing transistor's internal diode and the 8 Ω resistors, indefinitely and below the fuse rating | Both | Accepted. The whole harness must stay unplugged until checked, not only the chip. See the disagreement table |
+| B32 | The clamp diodes on the sense inputs leak when hot and add millivolts of error, which matters on this cell's flat voltage curve | Gemini | Accepted. Remove the clamps if the harness plug of B31 is adopted |
+| B33 | The settings list is incomplete. The cell map must be set to 0x807F for cells on inputs 1 to 7 and 16, the temperature inputs must be configured, and the processor must use the bus checksum | Both | Accepted. Add to the settings of B10 |
+| B34 | The fault outputs drive at 1.8 V by default, three stacked transistors with 1.5 V thresholds are marginal, and the optocoupler's transfer ratio is not guaranteed | Both | Accepted. Replace Q2 to Q4 and the optocoupler with a logic gate and a solid-state relay per loop. This also implements B2 and B15 |
+| B35 | The programming header's 3.3 V pin can back-feed the monitor chip's regulator | Gemini | Accepted. Series resistor so the pin only senses |
+| B36 | D1 and D2 are named BAS21, which is a 3-pin part; the drawing uses a 2-pin footprint | GPT | Accepted. Name the exact 2-pin part |
+| B37 | The 3.3 V rail has 3.4 µF in total; the processor maker asks for 4.7 µF plus 100 nF | GPT | Accepted, with B21 |
+| B38 | If the ground-lead fuse opens, board ground rises above the chip's lowest input by more than its limit | Both | Accepted. No on-board fuse in the ground return (with B6); firmware supervises both supply leads |
+| B39 | Thread-locking compound changes the clamp force at a given torque and can reach the contact face | Gemini | Done. Removed from the parts list; threads dry, paste on contact faces only, paint mark to show loosening |
+| B40 | The temperature sensors sit beside 6.7 W of balancing heat and can read warm while a cell is below freezing | Both | Accepted, with B25. Keep the sensors on the poles, as EVE recommends, but away from the resistors, and stop balancing briefly before a cold-charge decision |
+
+### Corrections to earlier findings
+
+- **B17.** A crystal cannot be fitted to the 32-pin processor. Use the 48-pin version with a crystal, or a small oscillator module feeding the existing clock input pin.
+- **B29.** A PNP transistor does not need a lower balancing current. About 14 mA of base current is available, enough to switch 0.45 A. Gemini's candidate (PBSS5240T) fits the same footprint. This closes B18.
+- **B16.** The isolated CAN part on the drawing has basic insulation only. The wide-body version is needed between the battery and anything a person can touch.
+- **Stud torque.** Settled at 5 N·m; see the table above.
+
+### Where they disagree with our proposed fixes
+
+| Topic | Our fix | GPT | Gemini | Verdict |
+|---|---|---|---|---|
+| Output stage (S1, S2, S17) | Keep three legs; fast neutral leg with inductor; hardware trip; no output relays | One bridge, relay per output, separate one-way charger, break-before-make transfer | One two-way bridge, relay per output, grid relays on the common bus | Owner's decision; Gemini's version recommended |
+| Battery disconnect (S3) | Trip coil on the breaker | Two contactors | One contactor | Change to one contactor. A trip coil must be energised to act, so a broken wire defeats it. A contactor opens when its signal is lost. Keep the breaker for manual isolation |
+| Reversed cell (B4, B31) | Warning lights and clamps on the board, plus an arming plug | Factory fixture, sealed modules | One keyed harness plug, checked with a separate test plug before mating | Adopt Gemini's. It removes 24 parts per board and the clamp leakage of B32 |
+| Balancing | Keep, with a better transistor | Delete it; balance modules off-line | Keep, with PNP transistors | Keep. 280 Ah cells drift, and off-line balancing means opening the pack |
+| Second monitor chip per module | Not proposed | Add one | Add a simple over-voltage protector | Only if this becomes a product for sale (S18) |
+| Solar input (S10, S28) | 450 V limit or higher-rated capacitors | Buck-boost stages with contactors | Capacitors in series pairs for 630 V; isolator switch | Gemini's, if 9 panels per string are wanted. GPT's is safe but costly |
+| Negative lead (B6) | One lead, tied to ground on the board | Two supervised leads | One lead, no fuse on the board | Unchanged: one lead, fused at the ring only |
+
+Not adopted from Gemini: removing the bypass diodes (the boost diode still feeds the rail, so nothing is gained), and string fuses (not needed with one string per input).
+
+### Cost
+
+| Estimate | Parts cost excluding cells |
+|---|---|
+| Original parts list | $983 |
+| After the first two reviews (rough) | $1,350 to $1,500 |
+| Gemini, line by line with part numbers | $1,759, or about $1,666 for a personal build with 450 V strings |
+| GPT, revision B | $6,971 (range $5,212 to $10,077) |
+
+GPT's figure includes two battery contactors, a second monitor chip per module, contactors and insulation monitoring on each solar input, and a separate charger. Its spreadsheet was not supplied, so the lines cannot be checked. Gemini's list is the closest to this design with the accepted fixes. Plan on about $1,700.
+
+### Decision: the output stage
+
+**As designed, with fixes S1 and S2.** Three output legs and a fast neutral leg with its own inductor: 10 transistors, 4 inductors, 5 gate drivers, no output relays. The grid connects to output 3 only, so the grid can pass at most 6 kW and outputs 1 and 2 are always fed through the inverter. A shed output is not electrically dead.
+
+**As both reviewers propose (Gemini's version).** One bridge of the type TI's reference design uses, rated 12 kVA: 10 transistors, 2 inductors, 3 gate drivers, 3 output relays. Grid relays sit on the common bus, so all 63 A can pass to any output and the inverter charges or assists alongside. A shed output is disconnected by a contact. Leakage behaviour is the well-documented kind.
+
+Cost is about the same: Gemini puts the bridge at $22 less and the relays at $26 more.
+
+What the change gives up: outputs 1 and 2 would no longer be fed through the inverter at all times, so they would see a break of 10 to 20 ms when the grid fails, as output 3 already does. Each output would lose its own electronic current limit; an overloaded output would be shed by its relay.
+
+Recommendation: change. Software still decides what to shed; a relay carries it out.
+
 ## Questions for the owner
 
-1. Approve the changes above as a batch?
-2. Solar strings: 8 panels (450 V limit), or 9 panels with higher-rated capacitors?
-3. Which country will this be installed in, and is it a personal build or a product for sale? The grid rules and the amount of certification work depend on it.
-4. Lower the stud torque to 5 N·m until the supplier confirms 8 to 10 N·m in writing for the welded-stud cell?
+1. Output stage: keep three legs, or change to one bridge with a relay per output (recommended)?
+2. Battery disconnect: change the trip coil to a contactor (recommended)?
+3. Reversed-cell protection: change to a keyed harness plug with a separate test plug (recommended)?
+4. Approve the remaining accepted changes as a batch?
+5. Solar strings: 8 panels (450 V limit), or 9 panels with higher-rated capacitors?
+6. Which country will this be installed in, and is it a personal build or a product for sale? The grid rules and the amount of certification work depend on it.

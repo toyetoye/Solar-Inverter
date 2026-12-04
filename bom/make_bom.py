@@ -92,7 +92,7 @@ module = [
  ("Power path", "Link bar", 7, 1.30, "Flexible tin-plated copper, 72 mm pitch, 2 mm thick, 6.5 mm holes", "Commodity part for these cells"),
  ("Power path", "Module terminal bar", 2, 1.80, "Tin-plated copper", "Custom part"),
  ("Power path", "Sense or supply lead with ring", 11, 0.10, "Short flexible lead", ""),
- ("Power path", "Flange nut", 16, 0.08, "M6, serrated flange, no separate washer", "Welded M6 studs with 10.3 mm of thread; tighten to 8 N·m"),
+ ("Power path", "Flange nut", 16, 0.08, "M6, serrated flange, no separate washer", "Welded M6 studs with 10.3 mm of thread; tighten to 5 N·m on dry threads (EVE maximum 6 N·m)"),
  ("Power path", "Keyed power connector", 2, 4.50, "200 A energy-storage type, orange and black", ""),
  ("Mechanical", "Clear cover with standoffs", 1, 3.00, "Polycarbonate", ""),
 ]
@@ -104,7 +104,7 @@ other = [
  ("Battery pack", "Data cable", 4, 1.00, "6-way locking", ""),
  ("Battery pack", "Main battery fuse with holder", 1, 28.00, "200 A, 150 V DC or more, high interrupting rating", ""),
  ("Battery pack", "DC breaker", 1, 45.00, "2-pole, 250 A, 150 V DC or more", ""),
- ("Battery pack", "Contact paste, thread-lock, paint marker", 1, 4.00, "", "Lot"),
+ ("Battery pack", "Contact paste, paint marker", 1, 4.00, "", "Lot. Paste on contact faces only. No thread-locking compound: it changes the clamp force at a given torque"),
  ("Display unit", "10.1-inch touch display board", 1, 85.00, "ESP32-P4 with Wi-Fi co-processor, all-in-one board", "Waveshare lists this class at about $80 to $90"),
  ("Display unit", "CAN transceiver and cable to main board", 1, 1.50, "", ""),
  ("Display unit", "Memory card and clock battery", 1, 4.00, "", "History logging; schedules without internet"),
