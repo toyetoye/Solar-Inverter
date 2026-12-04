@@ -79,7 +79,7 @@ These came out of cases that failed on the first pass. Each is now in the design
 - Transformer saturation and the light-load behaviour found in `sim/battery-stage/`.
 - Contact bounce, and loads that draw DC (half-wave heaters).
 - The battery management system's own timing: permit loops are switched as instant events.
-- Heat. See `sim/thermal/`.
+- Heat. That is covered in `sim/thermal/`.
 - Grid-check times are shortened to 0.4 s so the runs stay short. The real setting is tens of seconds.
 
 The control gains in `model.py` are a working starting point for the firmware, not a tuned design.

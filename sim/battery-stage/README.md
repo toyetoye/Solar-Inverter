@@ -20,6 +20,7 @@ This needs ngspice and takes about two minutes. It rewrites `results.md`. The ne
 | Series inductance, seen from the battery side | 3.0 µH target, checked at 2.4 and 3.6 µH |
 | Switching frequency | 50 kHz |
 | Battery-side switches | 6 mΩ per position (two 12 mΩ parts in parallel, hot) |
+| Rail-side switches | 150 mΩ (an 80 mΩ part at working temperature) |
 | Battery-side capacitors | Four 470 µF electrolytics (about 200 mΩ each) and two 40 µF film parts |
 | Blocking capacitors | 40 µF on the battery winding, 4.4 µF on the rail winding |
 | Battery cable and fuse | 15 mΩ and 2 µH |
@@ -30,7 +31,7 @@ Full power (4.3 kW), rail following the rule:
 
 - The stage delivers full power in both directions from 80 to 117 V, with the phase shift between 17° and 32°. Both bridges switch softly at every full-power point.
 - Battery-side current is 41 to 61 A RMS, highest at 80 V. Peak current is 45 to 92 A.
-- Loss inside the stage is 48 to 105 W (1.1% to 2.4%). This counts conduction only; switching and core losses come on top.
+- Loss inside the stage is 51 to 112 W (1.2% to 2.6%). This counts conduction only; switching and core losses come on top, and `sim/thermal/` estimates them.
 
 Capacitors:
 
@@ -39,8 +40,8 @@ Capacitors:
 
 Solar holding the rail at 470 V while the battery is low:
 
-- At 80 V the peak current rises to 107 A and the battery bridge loses soft switching. Loss rises to 121 W.
-- At 400 W in this condition the stage circulates 36 A RMS and loses 50 W, which is a poor 89%.
+- At 80 V the peak current rises to 107 A and the battery bridge loses soft switching. Loss rises to 130 W.
+- At 400 W in this condition the stage circulates 36 A RMS and loses 56 W, which is a poor 88%.
 - This case needs the second control variable (a phase shift inside the rail bridge) or a reduced power limit. The inductor must not saturate below 120 A.
 
 Series inductance 20% off target:

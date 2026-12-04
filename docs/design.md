@@ -40,9 +40,10 @@ The three outputs add up to 12 kVA and share one bridge, so the total is limited
 - Each stage has its own 80 A fuse.
 - The battery-side controller times both bridges of all three stages. Signals to the rail-side bridges cross the isolation through reinforced isolated drivers.
 - Battery-side transistors are 200 V parts. If the measured turn-off spike passes 160 V, they change to 250 V parts.
+- Short-term rating: 5.2 kW per stage and 200 A from the battery for up to 1 second. A 12 kW load needs about 12.4 kW from the stages, so without this any overshoot would shed an output. The winding current is then 71 A RMS and 96 A peak.
 - At light load one stage runs and the others stop. Below about 500 W the running stage works in bursts. The control loop works on measured current, because the simulation shows a calculated phase is wrong at light load.
 
-Simulation results are in `sim/battery-stage/`.
+Simulation results are in `sim/battery-stage/`. Loss per stage at full power is 115 to 165 W including switching and core loss (`sim/thermal/`).
 
 ### Rail
 
@@ -64,10 +65,13 @@ Simulation results are in `sim/battery-stage/`.
 
 - One 12 kVA bridge with two extra freewheel switches (the arrangement known as HERIC). It uses ten 650 V 75 A transistors: two in parallel in each of four positions, plus the two freewheel switches.
 - One 0.35 mH inductor in the live line and one in the neutral line. Rated 55 A RMS, no saturation below 90 A.
+- The 10 µF filter capacitor has a damping branch across it: 20 µF in series with 3.3 Ω. Without it the filter rings against electronic loads. A varistor across the capacitor absorbs the spike when a house breaker opens under load.
+- The filter capacitors are a humidity-rated grade.
 - This arrangement keeps the voltage between the panels and earth steady, which keeps leakage current through the panels low. That matters because the solar inputs are not isolated from the AC side.
 - The bridge feeds a shared AC bus. The grid and the three outputs all connect to this bus through relays.
 - While the grid is present, the bridge runs backwards as the charger.
-- Into a short circuit the bridge supplies up to 90 A peak for at most 0.4 s. It then stops, opens the relay of the faulted output with no current flowing, and restarts for the other outputs.
+- Into a dead short (output below 50 V) the bridge supplies up to 90 A peak for at most 0.1 s. It then stops, opens the relay of the faulted output with no current flowing, and restarts for the other outputs. The other outputs lose power for about 50 ms. The first limit of 0.4 s took the freewheel diodes to 151 °C.
+- Overloads with the voltage still up are allowed longer: 250% of an output's rating for 0.5 s, 150% for 2 s and 110% for 5 s, so that motors can start.
 
 This replaces the earlier three separate output legs with a shared 50 Hz neutral leg. That design could not keep the three outputs independent and had no way to isolate a failed leg.
 
@@ -124,7 +128,7 @@ The battery stage no longer acts as the disconnect. In order from the battery:
 
 - A lockout stops the contactor closing onto a reversed battery.
 - The internal supply takes its battery feed through its own 2 A fuse.
-- Hardware trips open the contactor at 125 V and at 250 A, without software.
+- Hardware trips open the contactor at 130 V and at 250 A, without software. The level was 125 V; the simulation showed 124 V when the contactor opens during charging, which would have caused needless trips.
 - The contactor coil is powered only while the battery-side controller toggles its "alive" signal.
 
 ## Start-up and shutdown
@@ -175,7 +179,7 @@ What this fixes in the design:
 ## Protection that does not depend on software
 
 - Main battery fuse, one fuse per battery stage, grid fuse, and a fuse on every output and every cell sense lead.
-- Battery contactor opened by: either permit loop with current in the forbidden direction, battery over-voltage (125 V), battery over-current (250 A), loss of the alive signal, or pulling the battery plug.
+- Battery contactor opened by: either permit loop with current in the forbidden direction, battery over-voltage (130 V), battery over-current (250 A), loss of the alive signal, or pulling the battery plug.
 - Rail over-voltage trip at 520 V.
 - Over-current trip on every power stage, latched, removing gate-drive power.
 - DC and over-voltage detector on the AC bus.
@@ -187,10 +191,33 @@ What this fixes in the design:
 
 ## Heat
 
-- Expected loss at full power is 0.7 to 1.3 kW. The heatsink and two 120 mm fans are sized for 1.3 kW.
-- Fans report their speed, so a stopped fan is detected. Air inlets have washable dust filters. The boards have a protective coating.
-- Power is reduced as the heatsink, transformers or inlet air get hot.
+Estimates from `sim/thermal/`, not measurements.
+
+- Heat at 12 kW is 520 to 670 W, which is 95 to 96% efficient. With the output on and nothing connected the unit draws about 60 W.
+- The unit holds 12 kW continuously up to a 50 °C room with a clean filter. The hottest junction is then 94 °C against a 125 °C limit.
+- The transformers are the first parts to overheat when airflow falls, so each has its own temperature sensor. With the filter half blocked the unit holds 11.8 kW at 45 °C.
+- The heatsink runs only 12 to 14 K above the room at full power. It can probably be made smaller once a prototype has been measured.
+- Fans report their speed. If both stop, power is limited to 2 kW within 5 minutes. Fans stop when the unit is cool.
+- Air inlets have washable dust filters. The firmware compares temperature rise with power and warns when the filter needs cleaning.
+- Rail capacitor life is over 20 years in a 40 °C room.
+- At 1,200 m altitude the transformers run 4 to 5 K hotter. No change is needed.
 - The unit is for indoor use: an enclosure that keeps fingers out, with filtered air inlets. It is not weatherproof.
+
+## Humidity and dust
+
+- While the unit runs or stands by, its own warmth keeps its boards at or below 80% relative humidity in every Nigerian climate tested.
+- Switched off in the rainy season, boards sit above 80% for up to 16 hours a day and reach 96%. So both the main board and the battery module boards are coated, and the installation guide says to leave the system in standby.
+- Spacings along the board surface on the mains and rail parts follow the rules for damp, dirty conditions: 8 mm at 500 V, doubled between the user-safe side and the power side. These figures are to be checked against IEC 60664-1 before layout.
+- Parts moved from a cool place into damp air collect water. Let the inverter stand for 1 hour and the battery for 5 hours in the room before first switching on.
+- Do not keep the battery in an air-conditioned room that is opened to outside air: the cold cells collect water for about 3 hours each time.
+- During the Harmattan the filters need checking monthly.
+
+## Battery temperature
+
+- Cell temperature decides battery life: EVE gives 8,000 cycles at 25 °C and 3,000 at 45 °C. In the simulated days the cells average 33 °C in Lagos and 43 °C on a record day in the north.
+- Put the battery in the coolest shaded, ventilated place available, and not in a small closed room with the inverter. The inverter adds about 4 kWh of heat a day.
+- New cells stay under their 60 °C limit at 12 kW for two hours in a 45 °C room. Aged cells may not, so the firmware reduces battery power above 50 °C and stops at 58 °C.
+- Charging stops below 0 °C.
 
 ## Firmware requirements from the reviews
 
@@ -204,6 +231,22 @@ These need no extra hardware, but the design relies on them.
 - Load module firmware over the data cable. The programming header is for bench use only.
 - Test the relays, the permit loops and the hardware trips at every start.
 - Watchdogs on both controllers, and no charging below freezing.
+
+## Firmware requirements from the simulations
+
+Found in `sim/system/` and `sim/thermal/`. The cases named failed until the behaviour was added.
+
+- The battery stages always hold the rail. The rail loop averages over half a mains cycle, with a fast path when the rail is more than 20 V off target.
+- Fast load shedding: when the battery stages are at their limit, the load needs more than they can give and the rail is 25 V below target, output 3 opens within about 10 ms. If the rail still falls, the output voltage is folded back, and the unit stops cleanly if that lasts 60 ms.
+- The charger cuts its current at once when the rail rises 18 V above target. Otherwise a module that stops charging trips the rail in 17 ms.
+- The solar stages stop at 500 V on the rail and are held back from 8 V above target.
+- Voltage control includes correction at the 3rd, 5th and 7th harmonics. Distortion with 3 kW of electronic load is then 2.8%, against 13 to 18% without.
+- On a weak grid the charger backs off as the voltage nears the lower limit.
+- After three grid losses in a short period, the unit waits four times longer before reconnecting, then sixteen times.
+- By default the bridge does not feed the AC bus while the grid relays are closed. Feeding it needs a proper islanding test first.
+- When the battery contactor opens during charging, the battery stages stop within half a millisecond.
+- Grid loss is detected in about 2 ms from the waveform. The break at the outputs is then set by the relays: 10 to 16 ms typically, up to 32 ms with slow relays.
+- Power is reduced on transformer, heatsink and cell temperature, and shared over all three battery stages when the transformers are hot.
 
 ## Settings that matter in Nigeria
 
@@ -235,4 +278,7 @@ The personal build leaves these out. Board space, connectors or mounting points 
 - Design the harness test plug.
 - Battery module board: the checks listed in `hardware/battery-module/kicad/README.md`.
 - Main unit schematic: not started. This summary and the parts list are the specification for it.
+- An economy mode for very light load. The unit is only 75% efficient at 300 W.
+- A heat run on the first prototype, with sensors on the transformers, the freewheel pair and the capacitors.
+- Relays faster than 6 ms to open would shorten the break on grid loss. Worth checking when the relay is chosen.
 - Every candidate part needs checking against its datasheet and stock.
