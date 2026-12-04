@@ -1,6 +1,6 @@
 # Design summary
 
-Revision B. This records the design after four reviews (two red-team reviews, GPT and Gemini). The reasons for each change are in `docs/review/findings.md`. Costs and part choices are in `bom/`.
+Revision C. This records the design after four reviews (two red-team reviews, GPT and Gemini) and after the main unit's boards were drawn. The reasons for each review change are in `docs/review/findings.md`. Costs and part choices are in `bom/`. The boards are in `hardware/`.
 
 Nothing here has been built or tested.
 
@@ -176,6 +176,30 @@ What this fixes in the design:
 - A 10.1-inch ESP32-P4 touch display on the user-safe side provides the dashboard, settings, Wi-Fi and Home Assistant link over MQTT. Its data link has reinforced isolation. The inverter runs without it.
 - Each controller toggles an "alive" signal. Relay coils, the contactor coil and gate-drive power exist only while it toggles, so a frozen controller shuts the unit down.
 
+## Boards of the main unit
+
+The main unit is five board designs, not one. A single board would be about 400 × 350 mm, too large for low-cost assembly, and one fault would scrap it. Separate boards can be built and proved one at a time.
+
+| Board | Size (mm) | What is on it |
+|---|---|---|
+| Battery stage, three per unit | 245 × 115 | Both bridges of one 4.3 kW stage, their drivers and capacitors. The isolation barrier runs across it |
+| Rail and solar | 262 × 190 | The sixteen rail capacitors, the bleed switch, both solar boost stages |
+| Output bridge | 200 × 125 | Ten transistors, drivers, four isolated gate supplies, the bridge current sensor |
+| AC | 240 × 172 | Filter capacitors, three output relays and sensors, voltage measuring, insulation test, relay drivers |
+| Control | 228 × 150 | Both controllers, regulators, every hardware trip, the links between sides and to the display |
+
+Ribbons no longer than 200 mm join the control board to the others. Transformers, inductors, the grid relays, fuses, surge parts, the contactor and three bought supply modules are mounted off the boards. The full description, connector tables and ordering steps are in `hardware/main-unit/README.md`.
+
+What changed when the boards were drawn:
+
+- The internal supplies are bought modules: battery to 12 V, battery to an isolated 15 V, and rail or grid to 15 V. The last must accept up to 520 V DC, which ordinary mains modules do not.
+- The output bridge takes its gate supplies from four bought isolated modules.
+- Solar currents are measured with shunts, not Hall sensors.
+- All three output relays are the same 33 A part. The largest output is fused at 32 A.
+- The grid relays, the neutral-to-earth relay, the fuses and the start-up limiter sit off the AC board, on their own plate.
+- The battery-side controller is the 64-pin part.
+- The output filter capacitor is 9.4 µF and the damping branch 18.8 µF, from 4.7 µF parts.
+
 ## Protection that does not depend on software
 
 - Main battery fuse, one fuse per battery stage, grid fuse, and a fuse on every output and every cell sense lead.
@@ -206,8 +230,8 @@ Estimates from `sim/thermal/`, not measurements.
 ## Humidity and dust
 
 - While the unit runs or stands by, its own warmth keeps its boards at or below 80% relative humidity in every Nigerian climate tested.
-- Switched off in the rainy season, boards sit above 80% for up to 16 hours a day and reach 96%. So both the main board and the battery module boards are coated, and the installation guide says to leave the system in standby.
-- Spacings along the board surface on the mains and rail parts follow the rules for damp, dirty conditions: 8 mm at 500 V, doubled between the user-safe side and the power side. These figures are to be checked against IEC 60664-1 before layout.
+- Switched off in the rainy season, boards sit above 80% for up to 16 hours a day and reach 96%. So the main unit's boards and the battery module boards are coated, and the installation guide says to leave the system in standby.
+- Spacings on the boards as drawn: 8 mm of bare board between the battery side, the rail side, the display link and earth; 2.5 mm between copper at different voltages within the rail side (1.3 mm at a surface-mount pad); 1.0 mm within the battery side. The 2.5 mm figure assumes a coated board in a filtered case. The barrier to the display is 8 mm, not the doubled figure an earlier revision called for: the isolator chip's body sets that limit. All of these are to be checked against IEC 60664-1 and IEC 62109-1 before any product is sold.
 - Parts moved from a cool place into damp air collect water. Let the inverter stand for 1 hour and the battery for 5 hours in the room before first switching on.
 - Do not keep the battery in an air-conditioned room that is opened to outside air: the cold cells collect water for about 3 hours each time.
 - During the Harmattan the filters need checking monthly.
@@ -278,7 +302,10 @@ The personal build leaves these out. Board space, connectors or mounting points 
 - Design the harness test plug.
 - Battery module board: the checks listed in `hardware/battery-module/kicad/README.md`.
 - Battery module board layout: it passes KiCad's rule check but no person has reviewed it. Order prototypes only. The owner still has to agree to the end-plate mounting. See `hardware/battery-module/jlcpcb/README.md`.
-- Main unit schematic: not started. This summary and the parts list are the specification for it.
+- Main unit boards: all five pass KiCad's rule checks, but no person has reviewed the layouts and nothing is built. Order prototypes only. The list of what is unchecked is in `hardware/main-unit/README.md`.
+- The owner still has to agree to the changes listed under "Boards of the main unit".
+- Choose the three supply modules. The one fed from the rail must accept up to 520 V DC.
+- Drawings for the parts off the boards: transformers, inductors, the grid relay plate, heatsink and enclosure.
 - An economy mode for very light load. The unit is only 75% efficient at 300 W.
 - A heat run on the first prototype, with sensors on the transformers, the freewheel pair and the capacitors.
 - Relays faster than 6 ms to open would shorten the break on grid loss. Worth checking when the relay is chosen.
