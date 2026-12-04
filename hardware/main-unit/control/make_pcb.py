@@ -183,7 +183,7 @@ for t, x, y in (("STAGE 1", 16.0, 13.0), ("STAGE 2", 16.0, 47.0), ("STAGE 3", 16
                 ("CLEAR TRIP", 100.0, 108.5), ("CLEAR TRIP", 126.0, 108.5)):
     L.text(t, x, y, 1.0)
 
-if not L.route_negotiated(rounds=int(os.environ.get("ROUNDS", "60"))):
+if not L.route_negotiated(rounds=int(os.environ.get("ROUNDS", "150"))):
     print("NOT ROUTED:", L.failed)
 if "--plot" in sys.argv:
     L.plot(os.path.join(HERE, "build", "plot-a.png"), (0, 0, 114, 75), scale=10)
