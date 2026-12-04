@@ -374,6 +374,8 @@ class Layout:
             fbb = fp.GetBoundingBox(False)
             fcx = pcbnew.ToMM(fbb.Centre().x) - OX; fcy = pcbnew.ToMM(fbb.Centre().y) - OY
             for pad in fp.Pads():
+                if not pad.IsOnCopperLayer():          # paste-only apertures carry no copper
+                    continue
                 bb = pad.GetBoundingBox()
                 cx = pcbnew.ToMM(bb.Centre().x) - OX; cy = pcbnew.ToMM(bb.Centre().y) - OY
                 hw = pcbnew.ToMM(bb.GetWidth()) / 2; hh = pcbnew.ToMM(bb.GetHeight()) / 2
@@ -528,6 +530,12 @@ class Layout:
         self.vias.append((x, y, name))
         for lay in (0, 1):
             self._stamp_rect(lay, x, y, VIA_D / 2, VIA_D / 2, net, grp, gcl, True)
+        # no second via, of any net, with its hole closer than 0.5 mm to this one
+        k = int(0.9 / G) + 1; ix, iy = int(round(x / G)), int(round(y / G))
+        for dx in range(-k, k + 1):
+            for dy in range(-k, k + 1):
+                if (dx * dx + dy * dy) * G * G < 0.85 * 0.85 and 0 <= ix + dx < self.NX and 0 <= iy + dy < self.NY:
+                    self.viam[:, ix + dx, iy + dy] = MULTI
 
     def _route_once(self, pads, order_hint, extra_drops):
         NX, NY = self.NX, self.NY
