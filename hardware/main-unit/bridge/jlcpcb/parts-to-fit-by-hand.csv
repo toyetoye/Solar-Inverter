@@ -1,0 +1,28 @@
+Designator,Part,Footprint
+C40,"10 uF 630 V film capacitor, 27.5 mm pitch, box 31.5 x 20 mm or smaller",C_Rect_L31.5mm_W20.0mm_P27.50mm_MKS4
+C41,"10 uF 630 V film capacitor, 27.5 mm pitch, box 31.5 x 20 mm or smaller",C_Rect_L31.5mm_W20.0mm_P27.50mm_MKS4
+C42,"10 uF 630 V film capacitor, 27.5 mm pitch, box 31.5 x 20 mm or smaller",C_Rect_L31.5mm_W20.0mm_P27.50mm_MKS4
+C43,"10 uF 630 V film capacitor, 27.5 mm pitch, box 31.5 x 20 mm or smaller",C_Rect_L31.5mm_W20.0mm_P27.50mm_MKS4
+J1,"2 x 8 pin shrouded box header, 2.54 mm (ribbon to the control board)",IDC-Header_2x08_P2.54mm_Vertical
+J2,"JST B2B-XH-A (LCSC C158012), heatsink temperature sensor",JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical
+J3,no part: plated hole for an M5 bolt and ring lug,MountingHole_5.3mm_M5_Pad_Via
+J4,no part: plated hole for an M5 bolt and ring lug,MountingHole_5.3mm_M5_Pad_Via
+J5,no part: plated hole for an M5 bolt and ring lug,MountingHole_5.3mm_M5_Pad_Via
+J6,no part: plated hole for an M5 bolt and ring lug,MountingHole_5.3mm_M5_Pad_Via
+J7,no part: plated hole for an M5 bolt and ring lug,MountingHole_5.3mm_M5_Pad_Via
+J8,no part: plated hole for an M5 bolt and ring lug,MountingHole_5.3mm_M5_Pad_Via
+PS1,"Murata MGJ2D151505SC: 15 V in, +15 V and -5 V out, 2 W, isolated gate-drive supply",Converter_DCDC_Murata_MGJ2DxxxxxxSC_THT
+PS2,"Murata MGJ2D151505SC: 15 V in, +15 V and -5 V out, 2 W, isolated gate-drive supply",Converter_DCDC_Murata_MGJ2DxxxxxxSC_THT
+PS3,"Murata MGJ2D151505SC: 15 V in, +15 V and -5 V out, 2 W, isolated gate-drive supply",Converter_DCDC_Murata_MGJ2DxxxxxxSC_THT
+PS4,"Murata MGJ2D151505SC: 15 V in, +15 V and -5 V out, 2 W, isolated gate-drive supply",Converter_DCDC_Murata_MGJ2DxxxxxxSC_THT
+Q1,"650 V 75 A IGBT with diode, TO-247-3. Insulating pad, bolt to the heatsink first, then solder",TO-247-3_Vertical_Edge
+Q2,"650 V 75 A IGBT with diode, TO-247-3. Insulating pad, bolt to the heatsink first, then solder",TO-247-3_Vertical_Edge
+Q3,"650 V 75 A IGBT with diode, TO-247-3. Insulating pad, bolt to the heatsink first, then solder",TO-247-3_Vertical_Edge
+Q4,"650 V 75 A IGBT with diode, TO-247-3. Insulating pad, bolt to the heatsink first, then solder",TO-247-3_Vertical_Edge
+Q5,"650 V 75 A IGBT with diode, TO-247-3. Insulating pad, bolt to the heatsink first, then solder",TO-247-3_Vertical_Edge
+Q6,"650 V 75 A IGBT with diode, TO-247-3. Insulating pad, bolt to the heatsink first, then solder",TO-247-3_Vertical_Edge
+Q7,"650 V 75 A IGBT with diode, TO-247-3. Insulating pad, bolt to the heatsink first, then solder",TO-247-3_Vertical_Edge
+Q8,"650 V 75 A IGBT with diode, TO-247-3. Insulating pad, bolt to the heatsink first, then solder",TO-247-3_Vertical_Edge
+Q9,"650 V 75 A IGBT with diode, TO-247-3. Insulating pad, bolt to the heatsink first, then solder",TO-247-3_Vertical_Edge
+Q10,"650 V 75 A IGBT with diode, TO-247-3. Insulating pad, bolt to the heatsink first, then solder",TO-247-3_Vertical_Edge
+U5,"Allegro ACS758LCB-100B-PFF-T current sensor (100 A, both directions)",Allegro_CB_PFF
