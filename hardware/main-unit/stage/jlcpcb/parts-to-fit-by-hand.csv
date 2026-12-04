@@ -1,0 +1,47 @@
+Designator,Part,Footprint
+C27,470u 160V,CP_Radial_D18.0mm_P7.50mm
+C28,470u 160V,CP_Radial_D18.0mm_P7.50mm
+C29,470u 160V,CP_Radial_D18.0mm_P7.50mm
+C30,470u 160V,CP_Radial_D18.0mm_P7.50mm
+C31,40u 250V film,C_Rect_L41.5mm_W31.0mm_P37.50mm_MKS4
+C32,40u 250V film,C_Rect_L41.5mm_W31.0mm_P37.50mm_MKS4
+C33,10u 250V PP,C_Rect_L31.5mm_W20.0mm_P27.50mm_MKS4
+C34,10u 250V PP,C_Rect_L31.5mm_W20.0mm_P27.50mm_MKS4
+C35,10u 250V PP,C_Rect_L31.5mm_W20.0mm_P27.50mm_MKS4
+C36,10u 250V PP,C_Rect_L31.5mm_W20.0mm_P27.50mm_MKS4
+C37,2u2 630V PP,C_Rect_L31.5mm_W17.0mm_P27.50mm_MKS4
+C38,2u2 630V PP,C_Rect_L31.5mm_W17.0mm_P27.50mm_MKS4
+C39,10u 630V film,C_Rect_L31.5mm_W20.0mm_P27.50mm_MKS4
+J1,"2 x 8 pin shrouded box header, 2.54 mm (ribbon to the control board)",IDC-Header_2x08_P2.54mm_Vertical
+J2,"JST VH B2P-VH-B (15 V gate supply, rail side)",JST_VH_B2P-VH-B_1x02_P3.96mm_Vertical
+J3,"JST B2B-XH-A (LCSC C158012), heatsink temperature sensor",JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical
+J4,"JST B2B-XH-A (LCSC C158012), transformer temperature sensor",JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical
+J5,no part: plated hole for an M5 bolt and ring lug,MountingHole_5.3mm_M5_Pad_Via
+J6,no part: plated hole for an M5 bolt and ring lug,MountingHole_5.3mm_M5_Pad_Via
+J7,no part: plated hole for an M5 bolt and ring lug,MountingHole_5.3mm_M5_Pad_Via
+J8,no part: plated hole for an M5 bolt and ring lug,MountingHole_5.3mm_M5_Pad_Via
+J9,no part: plated hole for an M4 bolt and ring lug,MountingHole_4.3mm_M4_Pad_Via
+J10,no part: plated hole for an M4 bolt and ring lug,MountingHole_4.3mm_M4_Pad_Via
+J11,no part: plated hole for an M4 bolt and ring lug,MountingHole_4.3mm_M4_Pad_Via
+J12,no part: plated hole for an M4 bolt and ring lug,MountingHole_4.3mm_M4_Pad_Via
+Q1,"IRFP4668PbF, TO-247. Bend the leads and bolt to the heatsink with an insulating pad BEFORE soldering",TO-247-3_Vertical_Edge
+Q2,"IRFP4668PbF, TO-247. Bend the leads and bolt to the heatsink with an insulating pad BEFORE soldering",TO-247-3_Vertical_Edge
+Q3,"IRFP4668PbF, TO-247. Bend the leads and bolt to the heatsink with an insulating pad BEFORE soldering",TO-247-3_Vertical_Edge
+Q4,"IRFP4668PbF, TO-247. Bend the leads and bolt to the heatsink with an insulating pad BEFORE soldering",TO-247-3_Vertical_Edge
+Q5,"IRFP4668PbF, TO-247. Bend the leads and bolt to the heatsink with an insulating pad BEFORE soldering",TO-247-3_Vertical_Edge
+Q6,"IRFP4668PbF, TO-247. Bend the leads and bolt to the heatsink with an insulating pad BEFORE soldering",TO-247-3_Vertical_Edge
+Q7,"IRFP4668PbF, TO-247. Bend the leads and bolt to the heatsink with an insulating pad BEFORE soldering",TO-247-3_Vertical_Edge
+Q8,"IRFP4668PbF, TO-247. Bend the leads and bolt to the heatsink with an insulating pad BEFORE soldering",TO-247-3_Vertical_Edge
+Q9,"650 V 80 mOhm fast-body-diode MOSFET, TO-247 (see the parts list). Insulating pad, bolt first, then solder",TO-247-3_Vertical_Edge
+Q10,"650 V 80 mOhm fast-body-diode MOSFET, TO-247 (see the parts list). Insulating pad, bolt first, then solder",TO-247-3_Vertical_Edge
+Q11,"650 V 80 mOhm fast-body-diode MOSFET, TO-247 (see the parts list). Insulating pad, bolt first, then solder",TO-247-3_Vertical_Edge
+Q12,"650 V 80 mOhm fast-body-diode MOSFET, TO-247 (see the parts list). Insulating pad, bolt first, then solder",TO-247-3_Vertical_Edge
+U5,Allegro ACS758LCB-100B-PFF-T current sensor,Allegro_CB_PFF
+C46,not fitted at first (470p 250V): pads left empty for bench tuning,C_1206_3216Metric
+C47,not fitted at first (470p 250V): pads left empty for bench tuning,C_1206_3216Metric
+C48,not fitted at first (470p 250V): pads left empty for bench tuning,C_1206_3216Metric
+C49,not fitted at first (470p 250V): pads left empty for bench tuning,C_1206_3216Metric
+R48,not fitted at first (10R 1W): pads left empty for bench tuning,R_2512_6332Metric
+R49,not fitted at first (10R 1W): pads left empty for bench tuning,R_2512_6332Metric
+R50,not fitted at first (10R 1W): pads left empty for bench tuning,R_2512_6332Metric
+R51,not fitted at first (10R 1W): pads left empty for bench tuning,R_2512_6332Metric
