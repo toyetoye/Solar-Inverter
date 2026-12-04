@@ -22,7 +22,7 @@ main = [
  ("Battery disconnect", "Battery contactor", 1, 32.00, "200 A continuous, DC rated, opens when its coil loses power (Hongfa HFE82V-200 class)", "Opened by either permit loop, the hardware trips, or loss of the controller's alive signal"),
  ("Battery disconnect", "Pre-charge relay and resistor", 1, 8.00, "47 Ω 50 W pulse-rated resistor, 10 A DC relay", "Charges the input capacitors gently before the contactor closes"),
  ("Battery disconnect", "Reverse-polarity lockout", 1, 1.50, "Diode and comparator ahead of the contactor coil", "The contactor cannot close onto a reversed battery"),
- ("Battery disconnect", "Battery over-voltage and over-current trip", 1, 2.50, "Comparators and latch: 125 V, and 250 A on the pack shunt", "Works without software"),
+ ("Battery disconnect", "Battery over-voltage and over-current trip", 1, 2.50, "Comparators and latch: 130 V, and 250 A on the pack shunt", "Works without software. Raised from 125 V after the system simulation"),
  ("Battery disconnect", "Contactor coil driver", 1, 2.00, "Powered only while the alive signal toggles; economiser", ""),
  ("Rail", "Buffer capacitor", 16, 3.10, "1,200 µF 315 V electrolytic, snap-in, 105 °C", "Two in series, eight pairs: 4,800 µF at 630 V"),
  ("Rail", "Balancing and discharge set", 1, 3.50, "Balancing resistors, switched discharge resistor, 520 V trip", "Keeps the series pairs equal; drains the rail after shutdown"),
@@ -41,7 +41,9 @@ main = [
  ("Output stage", "IGBT, bridge and freewheel", 10, 3.60, "650 V 75 A with fast diode, TO-247", "One 12 kVA bridge: two in parallel in each of four positions, plus two freewheel switches"),
  ("Output stage", "Isolated dual gate driver", 3, 2.20, "Reinforced isolation, with its isolated supply", ""),
  ("Output stage", "Filter inductor", 2, 22.00, "0.35 mH, 55 A RMS, no saturation below 90 A", "Custom part; one in the live line and one in the neutral line"),
- ("Output stage", "Filter capacitor", 2, 1.80, "5 µF 310 V AC film, X2", ""),
+ ("Output stage", "Filter capacitor", 2, 2.20, "5 µF 310 V AC film, X2, humidity-rated grade", "Ordinary film capacitors lose capacitance in damp heat"),
+ ("Output stage", "Filter damping branch", 1, 4.60, "20 µF 310 V AC film (humidity-rated) in series with 3.3 Ω 25 W", "Stops the filter ringing against electronic loads; about 7 W of loss"),
+ ("Output stage", "Varistor across the filter capacitor", 1, 0.60, "20 mm, 300 V AC class", "Absorbs the spike when a house breaker opens under load"),
  ("Output stage", "Shunt and isolated amplifier", 1, 5.50, "1 mΩ low-drift shunt, isolated amplifier", "Measures DC in the output, which Hall sensors cannot do accurately"),
  ("Output stage", "Bridge current sensor", 1, 2.80, "Hall type, 100 A", "Fast over-current trip"),
  ("Output stage", "Output relay", 3, 3.20, "20 A, 30 A and 40 A, 250 V AC, normally open", "Load shedding: each output is switched off by its relay"),
@@ -82,7 +84,7 @@ main = [
 ]
 
 module = [
- ("Board", "Circuit board, ladder shape", 1, 11.00, "2-layer, about 576 × 158 mm, in two halves", "Custom part"),
+ ("Board", "Circuit board", 1, 3.50, "2-layer, 150 × 100 mm, 1.6 mm", "Layout and ordering files are in hardware/battery-module/. Mounts on the end plate, not along the cells"),
  ("Electronics", "Cell monitor chip", 1, 3.20, "TI BQ7695202, settings programmed before fitting", "Measures cells, drives balancing, opens the permit loops without the processor"),
  ("Electronics", "Module microcontroller", 1, 2.10, "STM32G0B1CBT6 (48-pin)", "The 32-pin part has no crystal pins"),
  ("Electronics", "Crystal with capacitors", 1, 0.30, "8 MHz", "CAN needs an accurate clock"),
@@ -104,6 +106,7 @@ module = [
  ("Power path", "Flange nut", 16, 0.08, "M6, serrated flange, no separate washer", "Welded M6 studs with 10.3 mm of thread; tighten to 5 N·m on dry threads (EVE maximum 6 N·m)"),
  ("Power path", "Keyed power connector", 2, 4.50, "200 A energy-storage type, orange and black", ""),
  ("Mechanical", "Clear cover with standoffs", 1, 4.00, "Vented polycarbonate, flame-retardant grade", ""),
+ ("Mechanical", "Protective board coating", 1, 0.80, "Conformal coating, applied after the board passes its tests", "Boards in a switched-off system reach 96% humidity in the rainy season"),
 ]
 
 other = [

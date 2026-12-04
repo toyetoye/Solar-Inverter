@@ -5,3 +5,4 @@ __pycache__/
 *.lck
 fp-info-cache
 ~*.lck
+hardware/battery-module/pcb/build/

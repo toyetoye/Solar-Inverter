@@ -7603,7 +7603,7 @@
 		(uuid "625efec8-e6de-5822-ad5d-6feafa1431b8")
 		(property "Reference" "Q1" (at 342.0 85.08 0) (effects (font (size 1.27 1.27))))
 		(property "Value" "BCP56" (at 342.0 87.68 0) (effects (font (size 1.27 1.27))))
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-223-3_TabPin2" (at 330.2 86.36 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-223" (at 330.2 86.36 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Datasheet" "~" (at 330.2 86.36 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(pin "1" (uuid "2249a2bf-acaa-5abc-9e15-0c1fa669a5c4"))
 		(pin "2" (uuid "484baf30-c4c9-5bfb-a75e-8a5272a807c3"))

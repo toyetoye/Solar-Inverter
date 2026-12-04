@@ -1,0 +1,5 @@
+(version 1)
+# Isolation between the data-cable side and the cell side: 8 mm of clear board everywhere.
+(rule "isolation barrier"
+	(condition "A.NetClass == 'Bus' && B.NetClass != 'Bus'")
+	(constraint clearance (min 8mm)))

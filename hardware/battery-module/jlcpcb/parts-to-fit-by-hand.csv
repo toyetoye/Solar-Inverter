@@ -1,0 +1,9 @@
+Designator,Part
+J1,Molex Micro-Fit 3.0 43045-0812 (8-way)
+J2,Molex Micro-Fit 3.0 43045-0812 (8-way)
+J10,Molex Micro-Fit 3.0 43045-1012 (10-way)
+J3,"Pin header 1 x 5, 2.54 mm (LCSC C492404). Bench use only"
+TH1,"JST B2B-XH-A (LCSC C158012), for the temperature sensor lead"
+TH2,JST B2B-XH-A (LCSC C158012)
+TH3,JST B2B-XH-A (LCSC C158012)
+U8,"LTV-817M optocoupler, wide-lead DIP-4"

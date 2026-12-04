@@ -82,9 +82,10 @@ The three outputs add up to 12 kVA and share one bridge, so the total is limited
 - Each stage has its own 80 A fuse.
 - The battery-side controller times both bridges of all three stages. Signals to the rail-side bridges cross the isolation through reinforced isolated drivers.
 - Battery-side transistors are 200 V parts. If the measured turn-off spike passes 160 V, they change to 250 V parts.
+- Short-term rating: 5.2 kW per stage and 200 A from the battery for up to 1 second. A 12 kW load needs about 12.4 kW from the stages, so without this any overshoot would shed an output. The winding current is then 71 A RMS and 96 A peak.
 - At light load one stage runs and the others stop. Below about 500 W the running stage works in bursts. The control loop works on measured current, because the simulation shows a calculated phase is wrong at light load.
 
-Simulation results are in `sim/battery-stage/`.
+Simulation results are in `sim/battery-stage/`. Loss per stage at full power is 115 to 165 W including switching and core loss (`sim/thermal/`).
 
 ##### Rail
 
@@ -106,10 +107,13 @@ Simulation results are in `sim/battery-stage/`.
 
 - One 12 kVA bridge with two extra freewheel switches (the arrangement known as HERIC). It uses ten 650 V 75 A transistors: two in parallel in each of four positions, plus the two freewheel switches.
 - One 0.35 mH inductor in the live line and one in the neutral line. Rated 55 A RMS, no saturation below 90 A.
+- The 10 µF filter capacitor has a damping branch across it: 20 µF in series with 3.3 Ω. Without it the filter rings against electronic loads. A varistor across the capacitor absorbs the spike when a house breaker opens under load.
+- The filter capacitors are a humidity-rated grade.
 - This arrangement keeps the voltage between the panels and earth steady, which keeps leakage current through the panels low. That matters because the solar inputs are not isolated from the AC side.
 - The bridge feeds a shared AC bus. The grid and the three outputs all connect to this bus through relays.
 - While the grid is present, the bridge runs backwards as the charger.
-- Into a short circuit the bridge supplies up to 90 A peak for at most 0.4 s. It then stops, opens the relay of the faulted output with no current flowing, and restarts for the other outputs.
+- Into a dead short (output below 50 V) the bridge supplies up to 90 A peak for at most 0.1 s. It then stops, opens the relay of the faulted output with no current flowing, and restarts for the other outputs. The other outputs lose power for about 50 ms. The first limit of 0.4 s took the freewheel diodes to 151 °C.
+- Overloads with the voltage still up are allowed longer: 250% of an output's rating for 0.5 s, 150% for 2 s and 110% for 5 s, so that motors can start.
 
 This replaces the earlier three separate output legs with a shared 50 Hz neutral leg. That design could not keep the three outputs independent and had no way to isolate a failed leg.
 
@@ -141,7 +145,7 @@ Software decides which outputs run. A relay on each output carries out the decis
 
 - Four identical 8-cell modules, about 26 V each, so a single module is safe to touch.
 - The cells have welded M6 studs. Link bars, sense leads and the board's supply lead go over the studs under a flange nut. Details are in "Cell terminals" below.
-- Each module has a bolt-on board with the cell-monitor chip, balancing, temperature sensors and lights. The schematic (revision 0.2) is in `hardware/battery-module/kicad/`.
+- Each module has a bolt-on board with the cell-monitor chip, balancing, temperature sensors and lights. The schematic (revision 0.2) and a first board layout are in `hardware/battery-module/kicad/`. The board is 150 × 100 mm and mounts on the module's end plate; the cell leads reach it through the harness plug. An earlier concept had a 576 mm board lying along the cells.
 - The ten leads from the studs come to the board through one keyed plug. Each lead has a fuse at the stud end. The harness is checked with a test plug before it is plugged into the board.
 - Modules connect with keyed power jumpers and an 8-wire data cable. The cable carries isolated CAN, 5 V from the main unit, and two hardware permit loops.
 
@@ -166,7 +170,7 @@ The battery stage no longer acts as the disconnect. In order from the battery:
 
 - A lockout stops the contactor closing onto a reversed battery.
 - The internal supply takes its battery feed through its own 2 A fuse.
-- Hardware trips open the contactor at 125 V and at 250 A, without software.
+- Hardware trips open the contactor at 130 V and at 250 A, without software. The level was 125 V; the simulation showed 124 V when the contactor opens during charging, which would have caused needless trips.
 - The contactor coil is powered only while the battery-side controller toggles its "alive" signal.
 
 #### Start-up and shutdown
@@ -196,7 +200,7 @@ Figures from the supplier's drawing and a measured photo of the stud. Check them
 | Terminal spacing on one cell | 123.0 mm |
 | Cell thickness, which sets the link spacing | 72.0 mm |
 | Top of stud above the cell lid | about 15 mm |
-| Tightening torque | 5 N·m, set with a torque wrench on dry threads. EVE's specification (version C, table 7) gives 6 N·m as the maximum torque on the poles. The supplier quoted 8 to 10 N·m, which is above that limit |
+| Tightening torque | 5 N·m, set with a torque wrench on dry threads. EVE's specification (version C, table 7) gives 6 N·m as the maximum torque on the poles. The supplier quoted 8 to 10 N·m, which is above that limit. The owner confirmed 5 N·m on 2026-12-04 |
 
 What this fixes in the design:
 
@@ -217,7 +221,7 @@ What this fixes in the design:
 #### Protection that does not depend on software
 
 - Main battery fuse, one fuse per battery stage, grid fuse, and a fuse on every output and every cell sense lead.
-- Battery contactor opened by: either permit loop with current in the forbidden direction, battery over-voltage (125 V), battery over-current (250 A), loss of the alive signal, or pulling the battery plug.
+- Battery contactor opened by: either permit loop with current in the forbidden direction, battery over-voltage (130 V), battery over-current (250 A), loss of the alive signal, or pulling the battery plug.
 - Rail over-voltage trip at 520 V.
 - Over-current trip on every power stage, latched, removing gate-drive power.
 - DC and over-voltage detector on the AC bus.
@@ -229,10 +233,33 @@ What this fixes in the design:
 
 #### Heat
 
-- Expected loss at full power is 0.7 to 1.3 kW. The heatsink and two 120 mm fans are sized for 1.3 kW.
-- Fans report their speed, so a stopped fan is detected. Air inlets have washable dust filters. The boards have a protective coating.
-- Power is reduced as the heatsink, transformers or inlet air get hot.
+Estimates from `sim/thermal/`, not measurements.
+
+- Heat at 12 kW is 520 to 670 W, which is 95 to 96% efficient. With the output on and nothing connected the unit draws about 60 W.
+- The unit holds 12 kW continuously up to a 50 °C room with a clean filter. The hottest junction is then 94 °C against a 125 °C limit.
+- The transformers are the first parts to overheat when airflow falls, so each has its own temperature sensor. With the filter half blocked the unit holds 11.8 kW at 45 °C.
+- The heatsink runs only 12 to 14 K above the room at full power. It can probably be made smaller once a prototype has been measured.
+- Fans report their speed. If both stop, power is limited to 2 kW within 5 minutes. Fans stop when the unit is cool.
+- Air inlets have washable dust filters. The firmware compares temperature rise with power and warns when the filter needs cleaning.
+- Rail capacitor life is over 20 years in a 40 °C room.
+- At 1,200 m altitude the transformers run 4 to 5 K hotter. No change is needed.
 - The unit is for indoor use: an enclosure that keeps fingers out, with filtered air inlets. It is not weatherproof.
+
+#### Humidity and dust
+
+- While the unit runs or stands by, its own warmth keeps its boards at or below 80% relative humidity in every Nigerian climate tested.
+- Switched off in the rainy season, boards sit above 80% for up to 16 hours a day and reach 96%. So both the main board and the battery module boards are coated, and the installation guide says to leave the system in standby.
+- Spacings along the board surface on the mains and rail parts follow the rules for damp, dirty conditions: 8 mm at 500 V, doubled between the user-safe side and the power side. These figures are to be checked against IEC 60664-1 before layout.
+- Parts moved from a cool place into damp air collect water. Let the inverter stand for 1 hour and the battery for 5 hours in the room before first switching on.
+- Do not keep the battery in an air-conditioned room that is opened to outside air: the cold cells collect water for about 3 hours each time.
+- During the Harmattan the filters need checking monthly.
+
+#### Battery temperature
+
+- Cell temperature decides battery life: EVE gives 8,000 cycles at 25 °C and 3,000 at 45 °C. In the simulated days the cells average 33 °C in Lagos and 43 °C on a record day in the north.
+- Put the battery in the coolest shaded, ventilated place available, and not in a small closed room with the inverter. The inverter adds about 4 kWh of heat a day.
+- New cells stay under their 60 °C limit at 12 kW for two hours in a 45 °C room. Aged cells may not, so the firmware reduces battery power above 50 °C and stops at 58 °C.
+- Charging stops below 0 °C.
 
 #### Firmware requirements from the reviews
 
@@ -246,6 +273,22 @@ These need no extra hardware, but the design relies on them.
 - Load module firmware over the data cable. The programming header is for bench use only.
 - Test the relays, the permit loops and the hardware trips at every start.
 - Watchdogs on both controllers, and no charging below freezing.
+
+#### Firmware requirements from the simulations
+
+Found in `sim/system/` and `sim/thermal/`. The cases named failed until the behaviour was added.
+
+- The battery stages always hold the rail. The rail loop averages over half a mains cycle, with a fast path when the rail is more than 20 V off target.
+- Fast load shedding: when the battery stages are at their limit, the load needs more than they can give and the rail is 25 V below target, output 3 opens within about 10 ms. If the rail still falls, the output voltage is folded back, and the unit stops cleanly if that lasts 60 ms.
+- The charger cuts its current at once when the rail rises 18 V above target. Otherwise a module that stops charging trips the rail in 17 ms.
+- The solar stages stop at 500 V on the rail and are held back from 8 V above target.
+- Voltage control includes correction at the 3rd, 5th and 7th harmonics. Distortion with 3 kW of electronic load is then 2.8%, against 13 to 18% without.
+- On a weak grid the charger backs off as the voltage nears the lower limit.
+- After three grid losses in a short period, the unit waits four times longer before reconnecting, then sixteen times.
+- By default the bridge does not feed the AC bus while the grid relays are closed. Feeding it needs a proper islanding test first.
+- When the battery contactor opens during charging, the battery stages stop within half a millisecond.
+- Grid loss is detected in about 2 ms from the waveform. The break at the outputs is then set by the relays: 10 to 16 ms typically, up to 32 ms with slow relays.
+- Power is reduced on transformer, heatsink and cell temperature, and shared over all three battery stages when the transformers are hot.
 
 #### Settings that matter in Nigeria
 
@@ -273,11 +316,14 @@ The personal build leaves these out. Board space, connectors or mounting points 
 
 #### Open items
 
-- Ask the cell supplier which document their 8 to 10 N·m figure comes from. Until that is settled the design uses 5 N·m.
 - Confirm the coil holding voltage of the chosen grid relay from its datasheet. The reviewers' figure could not be checked.
 - Design the harness test plug.
 - Battery module board: the checks listed in `hardware/battery-module/kicad/README.md`.
+- Battery module board layout: it passes KiCad's rule check but no person has reviewed it. Order prototypes only. The owner still has to agree to the end-plate mounting. See `hardware/battery-module/jlcpcb/README.md`.
 - Main unit schematic: not started. This summary and the parts list are the specification for it.
+- An economy mode for very light load. The unit is only 75% efficient at 300 W.
+- A heat run on the first prototype, with sensors on the transformers, the freewheel pair and the capacitors.
+- Relays faster than 6 ms to open would shorten the break on grid loss. Worth checking when the relay is chosen.
 - Every candidate part needs checking against its datasheet and stock.
 
 ## 2. Battery module board
@@ -286,7 +332,7 @@ One board bolts onto each 8-cell module (about 26 V). Cells are EVE LF280K, 280 
 
 ### Designer's notes
 
-Revision 0.2 of the circuit for the board that bolts onto one 8-cell module. It takes in the changes from four design reviews (see `docs/review/findings.md`). It has not been built or tested.
+Revision 0.2 of the circuit and the board layout for the board that serves one 8-cell module. It takes in the changes from four design reviews (see `docs/review/findings.md`). It has not been built or tested.
 
 Open `battery-module.pdf` to read the circuit without installing anything. Open `battery-module.kicad_pro` in KiCad 9 to edit it.
 
@@ -423,7 +469,7 @@ The chip's protection works only once it is configured. In production the settin
 | J10 | Conn_01x10 | CELL HARNESS | Molex_Micro-Fit_3.0_43045-1012_2x05_P3.00mm_Vertical |
 | JP2 | SolderJumper_2_Open | address bit 0 | SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm |
 | JP3 | SolderJumper_2_Open | address bit 1 | SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm |
-| Q1 | BCP56 | BCP56 | SOT-223-3_TabPin2 |
+| Q1 | BCP56 | BCP56 | SOT-223 |
 | Q110 | Q_PNP_BEC | PBSS5240T | SOT-23 |
 | Q120 | Q_PNP_BEC | PBSS5240T | SOT-23 |
 | Q130 | Q_PNP_BEC | PBSS5240T | SOT-23 |
@@ -635,6 +681,7 @@ This needs ngspice and takes about two minutes. It rewrites `results.md`. The ne
 | Series inductance, seen from the battery side | 3.0 µH target, checked at 2.4 and 3.6 µH |
 | Switching frequency | 50 kHz |
 | Battery-side switches | 6 mΩ per position (two 12 mΩ parts in parallel, hot) |
+| Rail-side switches | 150 mΩ (an 80 mΩ part at working temperature) |
 | Battery-side capacitors | Four 470 µF electrolytics (about 200 mΩ each) and two 40 µF film parts |
 | Blocking capacitors | 40 µF on the battery winding, 4.4 µF on the rail winding |
 | Battery cable and fuse | 15 mΩ and 2 µH |
@@ -645,7 +692,7 @@ Full power (4.3 kW), rail following the rule:
 
 - The stage delivers full power in both directions from 80 to 117 V, with the phase shift between 17° and 32°. Both bridges switch softly at every full-power point.
 - Battery-side current is 41 to 61 A RMS, highest at 80 V. Peak current is 45 to 92 A.
-- Loss inside the stage is 48 to 105 W (1.1% to 2.4%). This counts conduction only; switching and core losses come on top.
+- Loss inside the stage is 51 to 112 W (1.2% to 2.6%). This counts conduction only; switching and core losses come on top, and `sim/thermal/` estimates them.
 
 Capacitors:
 
@@ -654,8 +701,8 @@ Capacitors:
 
 Solar holding the rail at 470 V while the battery is low:
 
-- At 80 V the peak current rises to 107 A and the battery bridge loses soft switching. Loss rises to 121 W.
-- At 400 W in this condition the stage circulates 36 A RMS and loses 50 W, which is a poor 89%.
+- At 80 V the peak current rises to 107 A and the battery bridge loses soft switching. Loss rises to 130 W.
+- At 400 W in this condition the stage circulates 36 A RMS and loses 56 W, which is a poor 88%.
 - This case needs the second control variable (a phase shift inside the rail bridge) or a reduced power limit. The inductor must not saturate below 120 A.
 
 Series inductance 20% off target:
@@ -695,17 +742,17 @@ Rail = 4.2 × battery voltage, kept between 420 and 470 V.
 
 | Battery (V) | Rail (V) | Direction | Power delivered (W) | Phase shift (°) | Battery-side current RMS (A) | Battery-side peak (A) | Rail-side current RMS (A) | Ripple in each electrolytic (A RMS) | Ripple in each film capacitor (A RMS) | Loss (W) | Soft switching, battery bridge | Soft switching, rail bridge |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 80 | 420 | discharge | 4304 | 32.2 | 61.1 | 91.5 | 14.7 | 2.0 | 11.5 | 105 | yes | yes |
-| 90 | 420 | discharge | 4302 | 27.4 | 53.0 | 70.2 | 12.7 | 1.4 | 9.3 | 80 | yes | yes |
-| 100 | 420 | discharge | 4301 | 23.7 | 47.8 | 52.9 | 11.4 | 1.1 | 8.7 | 66 | yes | yes |
-| 110 | 462 | discharge | 4301 | 19.0 | 42.5 | 46.7 | 10.2 | 0.8 | 7.0 | 53 | yes | yes |
-| 117 | 470 | discharge | 4284 | 17.0 | 40.5 | 45.1 | 9.7 | 0.8 | 7.4 | 48 | yes | yes |
-| 80 | 420 | discharge | 400 | 6.0 | 22.9 | 42.2 | 5.6 | 1.7 | 10.7 | 23 | no | yes |
-| 100 | 420 | discharge | 399 | 1.0 | 4.1 | 4.4 | 1.0 | 0.0 | 1.7 | 11 | no | no |
-| 117 | 470 | discharge | 400 | -1.2 | 6.6 | 12.2 | 1.4 | 0.4 | 2.5 | 19 | yes | no |
-| 90 | 420 | charge | 4303 | -26.5 | 51.3 | 61.6 | 12.3 | 1.2 | 9.1 | 80 | yes | yes |
-| 100 | 420 | charge | 4301 | -23.8 | 47.4 | 52.5 | 11.3 | 1.1 | 9.6 | 69 | yes | yes |
-| 112 | 470 | charge | 4280 | -18.4 | 41.2 | 45.2 | 9.8 | 0.8 | 7.4 | 52 | yes | yes |
+| 80 | 420 | discharge | 4303 | 32.3 | 61.2 | 91.7 | 14.7 | 2.0 | 11.6 | 112 | yes | yes |
+| 90 | 420 | discharge | 4302 | 27.4 | 53.1 | 70.4 | 12.7 | 1.4 | 9.3 | 85 | yes | yes |
+| 100 | 420 | discharge | 4301 | 23.7 | 47.8 | 52.9 | 11.4 | 1.1 | 8.7 | 70 | yes | yes |
+| 110 | 462 | discharge | 4301 | 19.0 | 42.5 | 46.7 | 10.2 | 0.8 | 7.0 | 56 | yes | yes |
+| 117 | 470 | discharge | 4283 | 17.0 | 40.5 | 45.0 | 9.7 | 0.8 | 7.4 | 51 | yes | yes |
+| 80 | 420 | discharge | 400 | 6.0 | 22.9 | 42.3 | 5.6 | 1.7 | 10.7 | 26 | no | yes |
+| 100 | 420 | discharge | 400 | 1.0 | 4.1 | 4.5 | 1.0 | 0.0 | 1.7 | 11 | no | no |
+| 117 | 470 | discharge | 399 | -1.2 | 6.5 | 12.1 | 1.4 | 0.4 | 2.5 | 19 | yes | no |
+| 90 | 420 | charge | 4303 | -26.5 | 51.3 | 61.1 | 12.3 | 1.2 | 9.1 | 101 | yes | yes |
+| 100 | 420 | charge | 4302 | -23.9 | 47.6 | 52.8 | 11.4 | 1.2 | 9.8 | 88 | yes | yes |
+| 112 | 470 | charge | 4280 | -18.5 | 41.3 | 45.5 | 9.9 | 0.8 | 7.5 | 65 | yes | yes |
 
 ##### Solar holding the rail high with a low battery
 
@@ -713,10 +760,10 @@ Rail at 470 V whatever the battery voltage.
 
 | Battery (V) | Rail (V) | Direction | Power delivered (W) | Phase shift (°) | Battery-side current RMS (A) | Battery-side peak (A) | Rail-side current RMS (A) | Ripple in each electrolytic (A RMS) | Ripple in each film capacitor (A RMS) | Loss (W) | Soft switching, battery bridge | Soft switching, rail bridge |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 80 | 470 | discharge | 4293 | 31.5 | 64.3 | 107.4 | 15.5 | 2.7 | 14.8 | 121 | no | yes |
-| 90 | 470 | discharge | 4319 | 24.9 | 55.0 | 86.9 | 13.2 | 2.0 | 11.1 | 86 | yes | yes |
-| 80 | 470 | discharge | 400 | 6.1 | 35.9 | 64.5 | 8.7 | 2.7 | 16.7 | 50 | no | yes |
-| 90 | 470 | charge | 4283 | -22.4 | 51.7 | 77.4 | 12.4 | 1.7 | 9.6 | 81 | yes | yes |
+| 80 | 470 | discharge | 4286 | 31.6 | 64.3 | 107.5 | 15.5 | 2.7 | 14.9 | 130 | no | yes |
+| 90 | 470 | discharge | 4320 | 25.0 | 55.1 | 87.1 | 13.2 | 2.0 | 11.1 | 92 | yes | yes |
+| 80 | 470 | discharge | 400 | 6.2 | 35.9 | 64.6 | 8.7 | 2.7 | 16.6 | 56 | no | yes |
+| 90 | 470 | charge | 4281 | -22.4 | 51.6 | 76.6 | 12.4 | 1.6 | 9.5 | 100 | yes | yes |
 
 ##### Series inductance 20% off target
 
@@ -724,9 +771,9 @@ Battery at 80 V, rail at 420 V, discharge. "Most the stage can deliver" is the s
 
 | Series inductance (µH) | Phase shift for full power (°) | Battery-side current RMS (A) | Battery-side peak (A) | Loss (W) | Most the stage can deliver (W) |
 |---|---|---|---|---|---|
-| 2.4 | 25.2 | 62.8 | 99.9 | 112 | 9079 |
-| 3.0 | 32.2 | 61.1 | 91.5 | 105 | 7102 |
-| 3.6 | 41.9 | 62.0 | 88.4 | 109 | 5829 |
+| 2.4 | 25.3 | 62.9 | 100.2 | 119 | 9027 |
+| 3.0 | 32.3 | 61.2 | 91.7 | 112 | 7071 |
+| 3.6 | 42.0 | 62.1 | 88.6 | 117 | 5808 |
 
 ##### Light load: power against phase shift
 
@@ -734,18 +781,18 @@ Battery at 117 V, rail at 470 V. Positive power is discharge.
 
 | Phase shift (°) | Power to the rail (W) | Battery-side current RMS (A) |
 |---|---|---|
-| -6 | -839 | 9.4 |
-| -4 | -351 | 6.5 |
-| -3 | -115 | 5.7 |
-| -2 | 176 | 5.8 |
-| -1 | 471 | 6.9 |
+| -6 | -832 | 9.4 |
+| -4 | -345 | 6.4 |
+| -3 | -112 | 5.7 |
+| -2 | 180 | 5.8 |
+| -1 | 473 | 6.9 |
 | 0 | 757 | 8.6 |
-| 1 | 1034 | 10.7 |
-| 2 | 1300 | 12.8 |
-| 3 | 1551 | 14.8 |
-| 4 | 1777 | 16.8 |
-| 6 | 2090 | 19.5 |
-| 8 | 2370 | 22.0 |
+| 1 | 1038 | 10.7 |
+| 2 | 1303 | 12.8 |
+| 3 | 1552 | 14.8 |
+| 4 | 1773 | 16.7 |
+| 6 | 2075 | 19.3 |
+| 8 | 2362 | 21.9 |
 
 Loss counts transistors, windings, capacitor resistance and the rail connection. Switching and core losses are not modelled. Battery cable loss is outside the stage and is not counted.
 
@@ -822,7 +869,7 @@ Rrail rr rp 5m
 Crail rp 0 10u ic={v2}
 
 .model swlv SW(vt=0.5 vh=0.05 ron=6m roff=10Meg)
-.model swhv SW(vt=0.5 vh=0.05 ron=80m roff=10Meg)
+.model swhv SW(vt=0.5 vh=0.05 ron=150m roff=10Meg)
 .model dlv D(is=1e-12 rs=5m n=1)
 .model dhv D(is=1e-12 rs=30m n=1)
 
@@ -845,9 +892,9 @@ Crail rp 0 10u ic={v2}
 
 ## 4. Parts list
 
-Estimated total, excluding the 32 battery cells: $1,565.84. Prices are volume estimates, not quotes.
+Estimated total, excluding the 32 battery cells: $1,545.04. Prices are volume estimates, not quotes.
 
-#### Main unit: $974.90
+#### Main unit: $980.90
 
 | Section | Item | Quantity | Unit cost (USD) | Specification or candidate part | Notes |
 |---|---|---|---|---|---|
@@ -867,7 +914,7 @@ Estimated total, excluding the 32 battery cells: $1,565.84. Prices are volume es
 | Battery disconnect | Battery contactor | 1 | 32.00 | 200 A continuous, DC rated, opens when its coil loses power (Hongfa HFE82V-200 class) | Opened by either permit loop, the hardware trips, or loss of the controller's alive signal |
 | Battery disconnect | Pre-charge relay and resistor | 1 | 8.00 | 47 Ω 50 W pulse-rated resistor, 10 A DC relay | Charges the input capacitors gently before the contactor closes |
 | Battery disconnect | Reverse-polarity lockout | 1 | 1.50 | Diode and comparator ahead of the contactor coil | The contactor cannot close onto a reversed battery |
-| Battery disconnect | Battery over-voltage and over-current trip | 1 | 2.50 | Comparators and latch: 125 V, and 250 A on the pack shunt | Works without software |
+| Battery disconnect | Battery over-voltage and over-current trip | 1 | 2.50 | Comparators and latch: 130 V, and 250 A on the pack shunt | Works without software. Raised from 125 V after the system simulation |
 | Battery disconnect | Contactor coil driver | 1 | 2.00 | Powered only while the alive signal toggles; economiser |  |
 | Rail | Buffer capacitor | 16 | 3.10 | 1,200 µF 315 V electrolytic, snap-in, 105 °C | Two in series, eight pairs: 4,800 µF at 630 V |
 | Rail | Balancing and discharge set | 1 | 3.50 | Balancing resistors, switched discharge resistor, 520 V trip | Keeps the series pairs equal; drains the rail after shutdown |
@@ -886,7 +933,9 @@ Estimated total, excluding the 32 battery cells: $1,565.84. Prices are volume es
 | Output stage | IGBT, bridge and freewheel | 10 | 3.60 | 650 V 75 A with fast diode, TO-247 | One 12 kVA bridge: two in parallel in each of four positions, plus two freewheel switches |
 | Output stage | Isolated dual gate driver | 3 | 2.20 | Reinforced isolation, with its isolated supply |  |
 | Output stage | Filter inductor | 2 | 22.00 | 0.35 mH, 55 A RMS, no saturation below 90 A | Custom part; one in the live line and one in the neutral line |
-| Output stage | Filter capacitor | 2 | 1.80 | 5 µF 310 V AC film, X2 |  |
+| Output stage | Filter capacitor | 2 | 2.20 | 5 µF 310 V AC film, X2, humidity-rated grade | Ordinary film capacitors lose capacitance in damp heat |
+| Output stage | Filter damping branch | 1 | 4.60 | 20 µF 310 V AC film (humidity-rated) in series with 3.3 Ω 25 W | Stops the filter ringing against electronic loads; about 7 W of loss |
+| Output stage | Varistor across the filter capacitor | 1 | 0.60 | 20 mm, 300 V AC class | Absorbs the spike when a house breaker opens under load |
 | Output stage | Shunt and isolated amplifier | 1 | 5.50 | 1 mΩ low-drift shunt, isolated amplifier | Measures DC in the output, which Hall sensors cannot do accurately |
 | Output stage | Bridge current sensor | 1 | 2.80 | Hall type, 100 A | Fast over-current trip |
 | Output stage | Output relay | 3 | 3.20 | 20 A, 30 A and 40 A, 250 V AC, normally open | Load shedding: each output is switched off by its relay |
@@ -925,11 +974,11 @@ Estimated total, excluding the 32 battery cells: $1,565.84. Prices are volume es
 | Board, cooling, enclosure | Internal wiring, glands, labels | 1 | 12.00 |  | Lot |
 | Board, cooling, enclosure | Protective board coating | 1 | 3.00 | Conformal coating | Dust and humidity |
 
-#### Battery module (one of 4): $65.26
+#### Battery module (one of 4): $58.56
 
 | Section | Item | Quantity | Unit cost (USD) | Specification or candidate part | Notes |
 |---|---|---|---|---|---|
-| Board | Circuit board, ladder shape | 1 | 11.00 | 2-layer, about 576 × 158 mm, in two halves | Custom part |
+| Board | Circuit board | 1 | 3.50 | 2-layer, 150 × 100 mm, 1.6 mm | Layout and ordering files are in hardware/battery-module/. Mounts on the end plate, not along the cells |
 | Electronics | Cell monitor chip | 1 | 3.20 | TI BQ7695202, settings programmed before fitting | Measures cells, drives balancing, opens the permit loops without the processor |
 | Electronics | Module microcontroller | 1 | 2.10 | STM32G0B1CBT6 (48-pin) | The 32-pin part has no crystal pins |
 | Electronics | Crystal with capacitors | 1 | 0.30 | 8 MHz | CAN needs an accurate clock |
@@ -951,6 +1000,7 @@ Estimated total, excluding the 32 battery cells: $1,565.84. Prices are volume es
 | Power path | Flange nut | 16 | 0.08 | M6, serrated flange, no separate washer | Welded M6 studs with 10.3 mm of thread; tighten to 5 N·m on dry threads (EVE maximum 6 N·m) |
 | Power path | Keyed power connector | 2 | 4.50 | 200 A energy-storage type, orange and black |  |
 | Mechanical | Clear cover with standoffs | 1 | 4.00 | Vented polycarbonate, flame-retardant grade |  |
+| Mechanical | Protective board coating | 1 | 0.80 | Conformal coating, applied after the board passes its tests | Boards in a switched-off system reach 96% humidity in the rainy season |
 
 #### Pack and display: $329.90
 

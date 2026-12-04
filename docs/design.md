@@ -103,7 +103,7 @@ Software decides which outputs run. A relay on each output carries out the decis
 
 - Four identical 8-cell modules, about 26 V each, so a single module is safe to touch.
 - The cells have welded M6 studs. Link bars, sense leads and the board's supply lead go over the studs under a flange nut. Details are in "Cell terminals" below.
-- Each module has a bolt-on board with the cell-monitor chip, balancing, temperature sensors and lights. The schematic (revision 0.2) is in `hardware/battery-module/kicad/`.
+- Each module has a bolt-on board with the cell-monitor chip, balancing, temperature sensors and lights. The schematic (revision 0.2) and a first board layout are in `hardware/battery-module/kicad/`. The board is 150 × 100 mm and mounts on the module's end plate; the cell leads reach it through the harness plug. An earlier concept had a 576 mm board lying along the cells.
 - The ten leads from the studs come to the board through one keyed plug. Each lead has a fuse at the stud end. The harness is checked with a test plug before it is plugged into the board.
 - Modules connect with keyed power jumpers and an 8-wire data cable. The cable carries isolated CAN, 5 V from the main unit, and two hardware permit loops.
 
@@ -277,6 +277,7 @@ The personal build leaves these out. Board space, connectors or mounting points 
 - Confirm the coil holding voltage of the chosen grid relay from its datasheet. The reviewers' figure could not be checked.
 - Design the harness test plug.
 - Battery module board: the checks listed in `hardware/battery-module/kicad/README.md`.
+- Battery module board layout: it passes KiCad's rule check but no person has reviewed it. Order prototypes only. The owner still has to agree to the end-plate mounting. See `hardware/battery-module/jlcpcb/README.md`.
 - Main unit schematic: not started. This summary and the parts list are the specification for it.
 - An economy mode for very light load. The unit is only 75% efficient at 300 W.
 - A heat run on the first prototype, with sensors on the transformers, the freewheel pair and the capacitors.

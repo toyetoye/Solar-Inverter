@@ -448,7 +448,7 @@ D2 = s.sym("Device", "D", "D2", "BAS21HT1G", 289.56, y, 180, {"2": "VTOP", "1": 
 R3 = s.sym("Device", "R", "R3", "220 1W", 304.8, y, 90, {"1": "REG_D", "2": "REG_C"}, manual=("1", "2"), fp=R2512)
 Q1 = s.sym("Transistor_BJT", "BCP56", "Q1", "BCP56", 330.2, y + 5.08, 0,
            {"1": "BREG", "2": "REG_C", "4": "REG_C", "3": "REGIN"}, manual=("1", "2", "3", "4"),
-           fp="Package_TO_SOT_SMD:SOT-223-3_TabPin2", shape="fet_r", refpos=((342, y + 3.8), (342, y + 6.4)))
+           fp="Package_TO_SOT_SMD:SOT-223", shape="fet_r", refpos=((342, y + 3.8), (342, y + 6.4)))
 R2 = s.sym("Device", "R", "R2", "10M", 322.58, y + 12.7, 0, {"1": "BREG", "2": "GND"}, manual=("1",), fp=R0603,
            refpos=((317.2, y + 11.4), (317.2, y + 14)))
 C2 = s.sym("Device", "C", "C2", "22n", 345.44, y + 22.86, 0, {"1": "REGIN", "2": "GND"}, manual=("1",), fp=C0603)

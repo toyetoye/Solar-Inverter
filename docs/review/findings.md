@@ -10,7 +10,7 @@ The owner approved all accepted changes on 2026-12-04. They are now applied as R
 - All but a handful were accepted. None was rejected outright; a few got a different fix from the one the reviewer suggested.
 - What survives from the first design: the isolated two-way battery stage, the rail that follows the battery, the bolt-on battery board, and load shedding decided by software.
 - What did not survive: "no pre-charge circuit", "the battery stage is the battery disconnect", "two grid relays are enough", "no output relays", and the three output legs with a shared 50 Hz neutral leg.
-- Parts cost rose from $983 to $1,566, excluding cells. Most of the rise is transformers, inductors and the heatsink, which were priced too low. The added safety parts are a smaller share.
+- Parts cost rose from $983 to $1,566, excluding cells. Most of the rise is transformers, inductors and the heatsink, which were priced too low. The added safety parts are a smaller share. (The list now stands at $1,545: the simulations added $6 of output filter parts, and the smaller battery module board saves $27 across four modules.)
 
 ## Owner's decisions
 
@@ -241,6 +241,7 @@ Not adopted from Gemini: removing the bypass diodes (the boost diode still feeds
 | Gemini, line by line with part numbers | $1,759, or about $1,666 for a personal build with 450 V strings |
 | GPT, revision B | $6,971 (range $5,212 to $10,077) |
 | Revision B parts list, as applied | $1,566 |
+| The same list after the simulations and the battery board layout | $1,545 |
 
 GPT's figure includes two battery contactors, a second monitor chip per module, contactors and insulation monitoring on each solar input, and a separate charger. Its spreadsheet was not supplied, so the lines cannot be checked.
 
