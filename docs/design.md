@@ -34,7 +34,7 @@ A leg that has stopped switching is not isolated. Each output has a fuse, and ea
 ## Battery
 
 - Four identical 8-cell modules, about 26 V each, so a single module is safe to touch.
-- Each module has a bolt-on board carrying the link bars, sense fuses, cell-monitor chip, balancing, temperature sensors and indicators.
+- Each module has a bolt-on board carrying the link bars, sense fuses, cell-monitor chip, balancing, temperature sensors and indicators. The first-pass schematic is in `hardware/battery-module/kicad/`.
 - Modules connect with keyed power jumpers and a 6-wire data cable carrying isolated CAN and a hardware safety loop.
 - The cell-monitor chip is the independent protection layer: it can open the safety loop without the main controller.
 - The inverter's battery stage acts as the battery disconnect. There is no separate bank of disconnect transistors and no pre-charge circuit.
@@ -59,4 +59,6 @@ A leg that has stopped switching is not isolated. Each output has a fuse, and ea
 
 - Cell terminal thread size, depth and torque, from the cell supplier.
 - Whether the rail should follow the battery voltage (see `sim/battery-stage/README.md`).
+- Whether the three outputs stay in step with a shared neutral leg, or go back to 120° apart.
+- Battery module board: the checks listed in `hardware/battery-module/kicad/README.md`.
 - Every candidate part needs checking against its datasheet and stock.

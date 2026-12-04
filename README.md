@@ -12,7 +12,8 @@ Early design. Nothing here has been built or tested on hardware yet. Every schem
 |---|---|
 | `docs/` | The design as agreed so far |
 | `bom/` | Parts list with estimated costs, and the script that generates it |
-| `hardware/battery-module/` | The 8-cell battery module board: layout concept and schematic |
+| `hardware/battery-module/layout/` | The 8-cell battery module board: concept drawing of the board on the cells |
+| `hardware/battery-module/kicad/` | The 8-cell battery module board: first-pass schematic (KiCad, with a PDF copy) |
 | `sim/battery-stage/` | Circuit simulation of one 4 kW battery stage, with results |
 
 ## Build order
