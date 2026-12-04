@@ -1,0 +1,29 @@
+Designator,Part,Footprint
+C30,"220 uF 25 V electrolytic, 8 mm diameter, 3.5 mm pitch, 105 C",CP_Radial_D8.0mm_P3.50mm
+C40,"220 uF 25 V electrolytic, 8 mm diameter, 3.5 mm pitch, 105 C",CP_Radial_D8.0mm_P3.50mm
+J11,"2 x 8 pin shrouded box header, 2.54 mm (ribbon to a battery stage board)",IDC-Header_2x08_P2.54mm_Vertical
+J12,"2 x 8 pin shrouded box header, 2.54 mm (ribbon to a battery stage board)",IDC-Header_2x08_P2.54mm_Vertical
+J13,"2 x 8 pin shrouded box header, 2.54 mm (ribbon to a battery stage board)",IDC-Header_2x08_P2.54mm_Vertical
+J20,"Molex Micro-Fit 3.0 43045-0812, 2 x 4, vertical (harness to the battery modules)",Molex_Micro-Fit_3.0_43045-0812_2x04_P3.00mm_Vertical
+J21,"JST B2B-XH-A (LCSC C158012), sense leads of the pack current shunt",JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical
+J22,"JST B3P-VH, battery positive sense from both sides of the contactor (fused leads)",JST_VH_B3P-VH_1x03_P3.96mm_Vertical
+J30,"JST B2P-VH, 12 V from the battery-side supply module",JST_VH_B2P-VH_1x02_P3.96mm_Vertical
+J31,"JST B2P-VH, coil of the battery contactor",JST_VH_B2P-VH_1x02_P3.96mm_Vertical
+J32,"JST B2B-XH-A (LCSC C158012), pilot contact of the battery plug",JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical
+J33,"1 x 4 pin header, 2.54 mm, fan 1",PinHeader_1x04_P2.54mm_Vertical
+J34,"1 x 4 pin header, 2.54 mm, fan 2",PinHeader_1x04_P2.54mm_Vertical
+J35,"JST B2B-XH-A (LCSC C158012), inlet air temperature sensor",JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical
+J36,"JST B2B-XH-A (LCSC C158012), coil of the pre-charge relay",JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical
+J39,"1 x 5 pin header, 2.54 mm, programming (battery-side controller)",PinHeader_1x05_P2.54mm_Vertical
+J40,"JST B2P-VH, 15 V from the battery-fed isolated supply module",JST_VH_B2P-VH_1x02_P3.96mm_Vertical
+J41,"JST B2P-VH, 15 V from the rail-fed start-up supply module",JST_VH_B2P-VH_1x02_P3.96mm_Vertical
+J42,"JST B2P-VH, switched 12 V to the relays of the AC board",JST_VH_B2P-VH_1x02_P3.96mm_Vertical
+J49,"1 x 5 pin header, 2.54 mm, programming (rail-side controller)",PinHeader_1x05_P2.54mm_Vertical
+J50,"2 x 10 pin shrouded box header, 2.54 mm (ribbon to the rail and solar board)",IDC-Header_2x10_P2.54mm_Vertical
+J51,"2 x 8 pin shrouded box header, 2.54 mm (ribbon to the output bridge board)",IDC-Header_2x08_P2.54mm_Vertical
+J52,"2 x 17 pin shrouded box header, 2.54 mm (ribbon to the AC board)",IDC-Header_2x17_P2.54mm_Vertical
+J53,"JST B2P-VH-B, switched 15 V gate-drive supply to battery stage 1",JST_VH_B2P-VH-B_1x02_P3.96mm_Vertical
+J54,"JST B2P-VH-B, switched 15 V gate-drive supply to battery stage 2",JST_VH_B2P-VH-B_1x02_P3.96mm_Vertical
+J55,"JST B2P-VH-B, switched 15 V gate-drive supply to battery stage 3",JST_VH_B2P-VH-B_1x02_P3.96mm_Vertical
+J56,"JST B4B-XH-A, earth-leakage sensor",JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical
+J60,"JST B4B-XH-A, isolated link and 5 V to the display",JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical
