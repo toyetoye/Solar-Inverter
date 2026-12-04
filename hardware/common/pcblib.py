@@ -387,6 +387,16 @@ class Layout:
                                  drill=pcbnew.ToMM(pad.GetDrillSize().x)))
         return pads
 
+    @staticmethod
+    def _depth(p, x, y):
+        """How far a grid point lies inside a pad, measured from the pad's edge."""
+        dx = abs(x * G - p["cx"]); dy = abs(y * G - p["cy"])
+        if not p["round"]:
+            return min(p["hw"] - dx, p["hh"] - dy)
+        r = min(p["hw"], p["hh"])
+        ex = max(dx - (p["hw"] - r), 0.0); ey = max(dy - (p["hh"] - r), 0.0)
+        return r - math.hypot(ex, ey)
+
     def _inside(self, p, x, y):
         if not p["round"]:
             return True
@@ -403,6 +413,7 @@ class Layout:
         self.gid = {g: i + 1 for i, g in enumerate(groups)}
         self.thin = np.zeros((2, NX, NY), np.int32); self.widem = np.zeros((2, NX, NY), np.int32)
         self.viam = np.zeros((2, NX, NY), np.int32); self.padm = np.zeros((2, NX, NY), np.int32)
+        self.padok = np.zeros((2, NX, NY), np.int32)
         self.grp = np.zeros((2, NX, NY), np.int32); self.lane = np.zeros((2, NX, NY), np.int32)
         self.thru = np.zeros((NX, NY), np.int32)
         e = int((EDGE + 0.3) / G) + 1
@@ -429,13 +440,22 @@ class Layout:
                     continue
                 x0 = int(math.ceil((p["cx"] - p["hw"] + 0.04) / G)); x1 = int(math.floor((p["cx"] + p["hw"] - 0.04) / G))
                 y0 = int(math.ceil((p["cy"] - p["hh"] + 0.04) / G)); y1 = int(math.floor((p["cy"] + p["hh"] - 0.04) / G))
+                found = []
                 for x in range(max(0, x0), min(NX - 1, x1) + 1):
                     for y in range(max(0, y0), min(NY - 1, y1) + 1):
                         if self._inside(p, x, y):
                             self.padm[lay, x, y] = net
                             if p["through"]:
                                 self.thru[x, y] = net
-                            p.setdefault("cells", []).append(lay * NX * NY + x * NY + y)
+                            found.append((self._depth(p, x, y), x, y))
+                # a track may start only from cells far enough inside the pad that it does not stick out of it
+                need = (W_WIDE if self.wide(p["net"]) else W_THIN) / 2 - SLOP
+                while found and not any(d >= need for d, _, _ in found):
+                    need -= 0.05
+                for d, x, y in found:
+                    if d >= need:
+                        self.padok[lay, x, y] = net
+                        p.setdefault("cells", []).append(lay * NX * NY + x * NY + y)
         # escape lanes in front of fine-pitch pads
         for p in pads:
             if not p["net"] or p["through"] or min(p["hw"], p["hh"]) >= 0.35:
@@ -505,7 +525,7 @@ class Layout:
         net = self.nid[name]; g = self.gid[self.group_of(name)]
         own = self.widem if wide else self.thin
         okg = (self.grp == 0) | (self.grp == g)
-        passable = (((own == 0) | (own == net)) & okg) | (self.padm == net) | (self.lane == net)
+        passable = (((own == 0) | (own == net)) & okg) | (self.padok == net) | (self.lane == net)
         vm = ((self.viam == 0) | (self.viam == net)) & okg
         viaok = vm[0] & vm[1] & passable[0] & passable[1] & (self.padm[0] == 0) & (self.padm[1] == 0)
         thru = self.thru == net

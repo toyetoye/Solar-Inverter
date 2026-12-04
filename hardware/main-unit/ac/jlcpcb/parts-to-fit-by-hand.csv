@@ -1,0 +1,45 @@
+Designator,Part,Footprint
+C3,"100 uF 25 V electrolytic, 6.3 mm diameter, 2.5 mm pitch, 105 C",CP_Radial_D6.3mm_P2.50mm
+C40,"4.7 uF 310 V AC class X2 film capacitor, humidity-rated grade, 37.5 mm pitch, box 41.5 x 24 mm or smaller",C_Rect_L41.5mm_W24.0mm_P37.50mm_MKS4
+C41,"4.7 uF 310 V AC class X2 film capacitor, humidity-rated grade, 37.5 mm pitch, box 41.5 x 24 mm or smaller",C_Rect_L41.5mm_W24.0mm_P37.50mm_MKS4
+C42,"4.7 uF 310 V AC class X2 film capacitor, humidity-rated grade, 37.5 mm pitch, box 41.5 x 24 mm or smaller",C_Rect_L41.5mm_W24.0mm_P37.50mm_MKS4
+C43,"4.7 uF 310 V AC class X2 film capacitor, humidity-rated grade, 37.5 mm pitch, box 41.5 x 24 mm or smaller",C_Rect_L41.5mm_W24.0mm_P37.50mm_MKS4
+C44,"4.7 uF 310 V AC class X2 film capacitor, humidity-rated grade, 37.5 mm pitch, box 41.5 x 24 mm or smaller",C_Rect_L41.5mm_W24.0mm_P37.50mm_MKS4
+C45,"4.7 uF 310 V AC class X2 film capacitor, humidity-rated grade, 37.5 mm pitch, box 41.5 x 24 mm or smaller",C_Rect_L41.5mm_W24.0mm_P37.50mm_MKS4
+J1,"2 x 17 pin shrouded box header, 2.54 mm (ribbon to the control board)",IDC-Header_2x17_P2.54mm_Vertical
+J2,"JST B2P-VH, 12 V relay supply",JST_VH_B2P-VH_1x02_P3.96mm_Vertical
+J3,"JST B6B-XH-A, coils of the relays off the board",JST_XH_B6B-XH-A_1x06_P2.50mm_Vertical
+J4,"JST B2B-XH-A (LCSC C158012), monitoring contact of the neutral-to-earth relay",JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical
+J5,"JST B2B-XH-A (LCSC C158012), inductor temperature sensor",JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical
+J6,As J5,JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical
+J10,no part: plated hole for an M5 bolt and ring lug,MountingHole_5.3mm_M5_Pad_Via
+J11,no part: plated hole for an M5 bolt and ring lug,MountingHole_5.3mm_M5_Pad_Via
+J12,no part: plated hole for an M5 bolt and ring lug,MountingHole_5.3mm_M5_Pad_Via
+J13,no part: plated hole for an M5 bolt and ring lug,MountingHole_5.3mm_M5_Pad_Via
+J14,no part: plated hole for an M5 bolt and ring lug,MountingHole_5.3mm_M5_Pad_Via
+J15,no part: plated hole for an M5 bolt and ring lug,MountingHole_5.3mm_M5_Pad_Via
+J16,no part: plated hole for an M5 bolt and ring lug,MountingHole_5.3mm_M5_Pad_Via
+J17,no part: plated hole for an M5 bolt and ring lug,MountingHole_5.3mm_M5_Pad_Via
+J18,no part: plated hole for an M5 bolt and ring lug,MountingHole_5.3mm_M5_Pad_Via
+J19,no part: plated hole for an M5 bolt and ring lug,MountingHole_5.3mm_M5_Pad_Via
+J20,no part: plated hole for an M4 bolt and ring lug,MountingHole_4.3mm_M4_Pad_Via
+J21,no part: plated hole for an M4 bolt and ring lug,MountingHole_4.3mm_M4_Pad_Via
+J22,no part: plated hole for an M4 bolt and ring lug,MountingHole_4.3mm_M4_Pad_Via
+J23,no part: plated hole for an M4 bolt and ring lug,MountingHole_4.3mm_M4_Pad_Via
+J24,no part: plated hole for an M4 bolt and ring lug,MountingHole_4.3mm_M4_Pad_Via
+J25,no part: plated hole for an M4 bolt and ring lug,MountingHole_4.3mm_M4_Pad_Via
+J26,no part: plated hole for an M4 bolt and ring lug,MountingHole_4.3mm_M4_Pad_Via
+K1,"Panasonic ALFG2PF12 relay: 33 A, 12 V coil, contact gap 1.5 mm or more",Relay_SPST_Panasonic_ALFG_FormA
+K2,"Panasonic ALFG2PF12 relay: 33 A, 12 V coil, contact gap 1.5 mm or more",Relay_SPST_Panasonic_ALFG_FormA
+K3,"Panasonic ALFG2PF12 relay: 33 A, 12 V coil, contact gap 1.5 mm or more",Relay_SPST_Panasonic_ALFG_FormA
+R70,"1 megohm high-voltage resistor, 3.5 kV, axial, 15 mm pitch (Vishay VR37 class)",R_Axial_DIN0414_L11.9mm_D4.5mm_P15.24mm_Horizontal
+R71,"1 megohm high-voltage resistor, 3.5 kV, axial, 15 mm pitch (Vishay VR37 class)",R_Axial_DIN0414_L11.9mm_D4.5mm_P15.24mm_Horizontal
+R72,"1 megohm high-voltage resistor, 3.5 kV, axial, 15 mm pitch (Vishay VR37 class)",R_Axial_DIN0414_L11.9mm_D4.5mm_P15.24mm_Horizontal
+R73,"1 megohm high-voltage resistor, 3.5 kV, axial, 15 mm pitch (Vishay VR37 class)",R_Axial_DIN0414_L11.9mm_D4.5mm_P15.24mm_Horizontal
+R74,"1 megohm high-voltage resistor, 3.5 kV, axial, 15 mm pitch (Vishay VR37 class)",R_Axial_DIN0414_L11.9mm_D4.5mm_P15.24mm_Horizontal
+R75,"1 megohm high-voltage resistor, 3.5 kV, axial, 15 mm pitch (Vishay VR37 class)",R_Axial_DIN0414_L11.9mm_D4.5mm_P15.24mm_Horizontal
+RV1,"Varistor, 20 mm disc, 300 V AC class (S20K300 class)",RV_Disc_D21.5mm_W6.3mm_P10mm
+U1,"Allegro ACS758LCB-050B-PFF-T current sensor (50 A, both directions)",Allegro_CB_PFF
+U2,"Allegro ACS758LCB-050B-PFF-T current sensor (50 A, both directions)",Allegro_CB_PFF
+U3,"Allegro ACS758LCB-050B-PFF-T current sensor (50 A, both directions)",Allegro_CB_PFF
+U4,"Allegro ACS758LCB-100B-PFF-T current sensor (100 A, both directions)",Allegro_CB_PFF
