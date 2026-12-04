@@ -199,7 +199,7 @@ for c, h in enumerate(["Section", "Quantity", "Cost each (USD)", "Total (USD)", 
 pack_rows = [i for i, r in enumerate(other, 4) if r[0] == "Battery pack"]
 disp_rows = [i for i, r in enumerate(other, 4) if r[0] == "Display unit"]
 srows = [
- ("Main unit (inverter)", 1, "='Main unit'!B1", "Board, power parts, cooling and enclosure"),
+ ("Main unit (inverter)", 1, "='Main unit'!B1", "Five boards, power parts, cooling and enclosure"),
  ("Battery module board assembly", 4, "='Battery module'!B1", "Board, bars, harness, connectors and cover for 8 cells"),
  ("Battery pack items", 1, f"=SUM('Pack and display'!E{pack_rows[0]}:E{pack_rows[-1]})", "Frames, cables, main fuse and battery switch"),
  ("Display unit", 1, f"=SUM('Pack and display'!E{disp_rows[0]}:E{disp_rows[-1]})", "10.1-inch touch screen with Wi-Fi"),
