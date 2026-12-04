@@ -120,7 +120,7 @@ notes = [
  "Design the list is based on",
  "Battery: 32 cells in series in four 8-cell modules, 80 to 117 V.",
  "Battery stage: three 4 kW two-way isolated stages.",
- "Rail: 400 to 450 V when working, 500 V maximum, 650 V transistors throughout.",
+ "Rail: 380 to 470 V when working, following the battery voltage; 500 V maximum, 650 V transistors throughout.",
  "Solar: two tracked inputs, 500 V maximum, about 18 A each.",
  "Outputs: three legs of 2.5, 3.5 and 6 kW that are in step with each other and share one neutral leg. Each leg is shed by software, with no output relays.",
  "Grid: connects through two series relays to the 6 kW leg, which also works backwards as the charger.",
