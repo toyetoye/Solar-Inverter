@@ -27,6 +27,9 @@ W_THIN, W_WIDE = 0.25, 0.5
 VIA_D, VIA_DRILL = 0.7, 0.3
 EDGE = 0.5
 LANE = 2.0
+FANIN = 0.9                    # from the inner end of a pad to its via under a four-sided chip
+BAND, BANDCOST = 4.0, 3.0      # round the fan-out, a ring this wide where track length costs this many times more
+FAN_R = 4.9                    # the fan-out of such a chip ends this far beyond the outer ends of its pads
 SLOP = 0.06
 MULTI = -1
 mm = pcbnew.FromMM
@@ -38,7 +41,7 @@ def P(x, y):
 
 
 @njit(cache=True)
-def astar(passable, viaok, thru, sources, target, drop, tx, ty, nx, ny, via_cost, hw, pen):
+def astar(passable, viaok, thru, sources, target, drop, tx, ty, nx, ny, via_cost, hw, pen, viapen):
     """Cheapest path from any source cell to a target cell, or to a cell where a via may drop to a plane.
     Arrays over layer, x, y are flat. Returns (end cell, 1 if it ends with a drop via, predecessor array)."""
     plane = nx * ny
@@ -85,7 +88,7 @@ def astar(passable, viaok, thru, sources, target, drop, tx, ty, nx, ny, via_cost
                 heapq.heappush(heap, (nd + hw * (max(dx, dy) + 0.4142 * min(dx, dy)), j))
         other = (1 - lay) * plane + xy
         if passable[other] and (thru[xy] or viaok[xy]):
-            nd = d + (0.0 if thru[xy] else via_cost)
+            nd = d + (0.0 if thru[xy] else via_cost + viapen[xy])
             if nd < dist[other]:
                 dist[other] = nd; prev[other] = i
                 heapq.heappush(heap, (nd + h, other))
@@ -144,6 +147,8 @@ class Layout:
         self.barrier_mm = 8.0
         self.wide = lambda net: False
         self.thermal_refs = set()
+        self.fine_first = False    # route the nets that reach fine-pitch pins before the others
+        self.quad_fanout = False   # four-sided fine-pitch chips: every second pin leaves through a via under the chip
         self.texts = []
 
     # ---- netlist ----------------------------------------------------------------------------------
@@ -456,17 +461,30 @@ class Layout:
                     if d >= need:
                         self.padok[lay, x, y] = net
                         p.setdefault("cells", []).append(lay * NX * NY + x * NY + y)
+        # four-sided fine-pitch chips get a drawn fan-out instead of lanes (see _fanout)
+        quad = {}
+        if self.quad_fanout:
+            byref = {}
+            for p in pads:
+                if not p["through"] and min(p["hw"], p["hh"]) < 0.35:
+                    byref.setdefault(p["ref"], []).append(p)
+            for ref, ps in byref.items():
+                if len(ps) >= 32 and len({(p["hw"] > p["hh"], (p["cx"] > p["fcx"]) if p["hw"] > p["hh"] else (p["cy"] > p["fcy"])) for p in ps}) == 4:
+                    quad[ref] = ps
+        inward = {id(p) for ps in quad.values() for p in ps}
         # escape lanes in front of fine-pitch pads
         for p in pads:
-            if not p["net"] or p["through"] or min(p["hw"], p["hh"]) >= 0.35:
+            if not p["net"] or p["through"] or min(p["hw"], p["hh"]) >= 0.35 or id(p) in inward:
                 continue
             net = self.nid[p["net"]]
-            for step in range(1, int(LANE / G) + 1):
+            for step in range(0, int(LANE / G) + 1):
+                # rounded towards the pad, so that the lane joins the pad without a gap when the pad edge is off the grid
                 if p["hw"] > p["hh"]:
-                    x = p["cx"] + math.copysign(p["hw"] + step * G, p["cx"] - p["fcx"]); y = p["cy"]
+                    sg = math.copysign(1.0, p["cx"] - p["fcx"]); x = p["cx"] + sg * (p["hw"] + step * G)
+                    ix, iy = int(math.floor(x / G + 1e-6) if sg > 0 else math.ceil(x / G - 1e-6)), int(round(p["cy"] / G))
                 else:
-                    x = p["cx"]; y = p["cy"] + math.copysign(p["hh"] + step * G, p["cy"] - p["fcy"])
-                ix, iy = int(round(x / G)), int(round(y / G))
+                    sg = math.copysign(1.0, p["cy"] - p["fcy"]); y = p["cy"] + sg * (p["hh"] + step * G)
+                    ix, iy = int(round(p["cx"] / G)), int(math.floor(y / G + 1e-6) if sg > 0 else math.ceil(y / G - 1e-6))
                 if 0 <= ix < NX and 0 <= iy < NY and self.lane[0, ix, iy] == 0:
                     self.lane[0, ix, iy] = net
                     for arr in (self.thin, self.widem):
@@ -506,9 +524,91 @@ class Layout:
             else:
                 d = self.dropmask.setdefault(z["net"], np.zeros((NX, NY), bool))
                 d |= self._shrink(m, 0.6)
+        self.tracks, self.vias = [], []
+        for ps in quad.values():
+            self._fanout(ps)
+            # round the fan-out, track length costs more: tracks that only pass by keep their distance and leave a
+            # channel free for the tracks that start here
+            cx0 = sum(p["cx"] for p in ps) / len(ps); cy0 = sum(p["cy"] for p in ps) / len(ps)
+            r = max(max(abs(p["cx"] - cx0) + p["hw"], abs(p["cy"] - cy0) + p["hh"]) for p in ps) + FAN_R + BAND
+            self.pen[:, max(0, int((cx0 - r) / G)):int((cx0 + r) / G) + 1, max(0, int((cy0 - r) / G)):int((cy0 + r) / G) + 1] = BANDCOST
+        self.penflat = self.pen.ravel()
+
+    def _fanout(self, ps):
+        """Draw the escape of a four-sided fine-pitch chip. Every second pin of a side drops through a via under the
+        chip and leaves on the bottom layer; the others leave on the top layer. Both sets spread from the pin pitch to
+        0.75 mm and end in two staggered rows of vias, from where the router carries on with either layer.
+        Supply pins that have a plane get a via of their own next to the chip instead."""
+        NX, NY = self.NX, self.NY
+        cx0 = sum(p["cx"] for p in ps) / len(ps); cy0 = sum(p["cy"] for p in ps) / len(ps)
+        sides = {}
+        for p in ps:
+            horiz = p["hw"] > p["hh"]
+            out = (math.copysign(1, p["cx"] - cx0), 0) if horiz else (0, math.copysign(1, p["cy"] - cy0))
+            sides.setdefault(out, []).append(p)
+        for (ox, oy), sp in sides.items():
+            sp.sort(key=lambda p: int(p["num"]))
+            ax, ay = (0, 1) if ox else (1, 0)
+            v = [(p["cy"] - cy0) if ox else (p["cx"] - cx0) for p in sp]
+            sgn = math.copysign(1, v[-1] - v[0]); n = len(sp)
+            rad = lambda p: abs((p["cx"] - cx0) if ox else (p["cy"] - cy0)); half = max(sp[0]["hw"], sp[0]["hh"])
+            r_out, r_in = rad(sp[0]) + half, rad(sp[0]) - half
+            RV = round((r_in - FANIN) / G) * G          # vias under the chip
+            RA = math.ceil((r_out + 1.0) / G) * G        # where the spreading starts
+            pos = lambda r, w: (cx0 + ox * r + ax * sgn * w, cy0 + oy * r + ay * sgn * w)
+            under = lambda k: k % 2 == 0 and 2 <= k <= n - 2
+            plane = lambda p: p["net"] in self.dropmask
+            used = lambda k: bool(sp[k]["net"]) and not sp[k]["net"].startswith("unconnected-")
+            special = lambda k: used(k) and plane(sp[k]) and not under(k) and k in (0, n - 1)
+            fans = lambda k: 0 <= k < n and used(k) and not under(k) and not special(k)
+            for k, p in enumerate(sp):
+                if not p["net"] or p["net"].startswith("unconnected-"):
+                    continue
+                name = p["net"]; net = self.nid[name]; g = self.group_of(name); grp = self.gid[g]; gcl = self._gcl(g)
+                w = sgn * v[k]
+
+                def line(lay, pts):
+                    for (xa, ya), (xb, yb) in zip(pts, pts[1:]):
+                        self.tracks.append((lay, xa, ya, xb, yb, W_THIN, name))
+                        m = max(1, int(math.hypot(xb - xa, yb - ya) / (G / 2)))
+                        for i in range(m + 1):
+                            self._stamp_rect(lay, xa + (xb - xa) * i / m, ya + (yb - ya) * i / m, W_THIN / 2, W_THIN / 2, net, grp, gcl, True)
+
+                def via(x, y):
+                    self._via(x, y, name, net, grp, gcl)
+                    ix, iy = int(round(x / G)), int(round(y / G))
+                    self.thru[ix, iy] = net
+                    for lay in (0, 1):
+                        self.padok[lay, ix, iy] = net
+                    p["cells"] = [ix * NY + iy, NX * NY + ix * NY + iy]
+                    p["preconn"] = plane(p) and bool(self.dropmask[name][ix, iy])
+
+                if special(k):                           # corner supply pin: a via just past the end of the pin row
+                    e = -0.75 if k == 0 else 0.75
+                    line(0, [pos(r_out - 0.15, w), pos(RA - 0.75, w), pos(RA, w + e)]); via(*pos(RA, w + e))
+                    continue
+                lay = 0
+                start = r_out - 0.15
+                if under(k):
+                    line(0, [pos(r_in + 0.15, w), pos(RV, w)]); via(*pos(RV, w))
+                    if p["preconn"]:
+                        continue
+                    lay, start = 1, RV
+                w2 = 1.5 * w - 0.125; d = w2 - w
+                a = RA
+                if lay == 0 and fans(k + (1 if d < 0 else -1)) and d != 0:
+                    a -= 0.25                            # two neighbours on the top layer: the outer one turns first
+                pts = [pos(start, w), pos(a, w)]
+                if d:
+                    pts.append(pos(a + abs(d), w2))
+                rv = RA + 2.5 + (k % 2)
+                pts.append(pos(rv, w2))
+                line(lay, pts); via(*pos(rv, w2))
 
     def _connected(self, p):
         """True if a copper area already connects this pad to its net."""
+        if p.get("preconn"):
+            return True
         ix, iy = int(round(p["cx"] / G)), int(round(p["cy"] / G))
         if not (0 <= ix < self.NX and 0 <= iy < self.NY):
             return False
@@ -559,8 +659,7 @@ class Layout:
 
     def _route_once(self, pads, order_hint, extra_drops):
         NX, NY = self.NX, self.NY
-        self._prepare(pads)
-        self.tracks, self.vias = [], []
+        self._prepare(pads)                  # also starts the track and via lists
         by_net = {}
         for p in pads:
             if p["net"] and not p["npth"] and "cells" in p:
@@ -571,7 +670,7 @@ class Layout:
         fine = lambda n: not any(min(p["hw"], p["hh"]) < 0.35 and not p["through"] for p in by_net[n])
         has_area = lambda n: n in self.zcells or n in self.dropmask
         order = sorted((n for n in by_net if len(by_net[n]) > 1 or has_area(n)),
-                       key=lambda n: (has_area(n), span(by_net[n])))
+                       key=lambda n: (has_area(n), fine(n) if self.fine_first else 0, span(by_net[n])))
         if order_hint:
             order = [n for n in order_hint if n in order] + [n for n in order if n not in order_hint]
         failed = []
@@ -609,7 +708,7 @@ class Layout:
                 df = dropflat.copy() if reps > 1 else dropflat
                 for rep in range(reps):
                     end, dropped, prev = astar(passable, viaok, thru, np.array(nxt["cells"], np.int64), target, df,
-                                               tx, ty, NX, NY, 14.0, hw, self.penflat)
+                                               tx, ty, NX, NY, 14.0, hw, self.penflat, np.zeros(NX * NY, np.float32))
                     if end < 0:
                         break
                     ok = True
@@ -654,6 +753,184 @@ class Layout:
             hint = head + [n for n in self.last_order if n not in head]
         self.tracks, self.vias, self.failed = best
         return not self.failed
+
+    # ---- routing by negotiation -------------------------------------------------------------------
+    # The plain route() above lays nets one after another and never moves a track once laid. On a dense board the
+    # early tracks box later pins in. Here every net may at first cross the others at a price; the price of a
+    # contested spot rises each round, and the nets involved are laid again, until no two nets share a spot.
+    def _disc(self, r):
+        if r not in self._discs:
+            k = int(r / G) + 1
+            self._discs[r] = np.array([dx * self.NY + dy for dx in range(-k, k + 1) for dy in range(-k, k + 1)
+                                       if (dx * dx + dy * dy) * G * G < r * r], np.int64)
+        return self._discs[r]
+
+    def _soft_stamp(self, route, sign):
+        plane = self.NX * self.NY; w = route["w"]; net = self.nid[route["name"]]
+        cells = np.array(route["cells"], np.int64); vias = np.array(route["vias"], np.int64)
+        for arr, e in ((self.sThin, W_THIN / 2), (self.sWide, W_WIDE / 2), (self.sVia, VIA_D / 2)):
+            if len(cells):
+                np.add.at(arr, (cells[:, None] + self._disc(round(w / 2 + CL + e + SLOP, 3))[None, :]).ravel(), sign)
+            if len(vias):
+                offs = self._disc(round(max(VIA_D / 2 + CL + e + SLOP, 0.9 if arr is self.sVia else 0), 3))
+                for lay in (0, 1):
+                    np.add.at(arr, (vias[:, None] + lay * plane + offs[None, :]).ravel(), sign)
+        both = np.concatenate([cells, vias, vias + plane]) if len(vias) else cells
+        if sign > 0:
+            self.own[both] = net
+        else:
+            self.own[both[self.own[both] == net]] = 0
+
+    def _soft_net(self, name, ps, price, hard=False):
+        """Lay one net over the fixed obstacles. Other nets' tracks cost 'price' per step to cross (hard: cannot be crossed)."""
+        NX, NY = self.NX, self.NY; plane = NX * NY
+        wide = self.wide(name); w = W_WIDE if wide else W_THIN; net = self.nid[name]
+        passable, viaok, thru = self._arrays(name, wide)
+        mine = (self.padok.ravel() == net)
+        occ = ((self.sWide if wide else self.sThin) > 0) & ~mine
+        sv = ((self.sVia[:plane] > 0) | (self.sVia[plane:] > 0)) & ~(self.thru.ravel() == net)
+        if hard:
+            passable = passable & ~occ; viaok = viaok & ~sv
+            cost = self.penflat; viapen = np.zeros(plane, np.float32)
+        else:
+            cost = (self.penflat + self.hist + np.float32(price) * occ).astype(np.float32)
+            viapen = (self.histV + np.float32(4 * price) * sv).astype(np.float32)
+        viaok = viaok.copy()
+        drop = self.dropmask.get(name)
+        dropflat = (drop.ravel() & ~sv).astype(np.uint8) if drop is not None else np.zeros(plane, np.uint8)
+        route = dict(name=name, w=w, cells=[], vias=[], segs=[], fails=[])
+        done = [p for p in ps if self._connected(p)]
+        rest = [p for p in ps if not self._connected(p)]
+        tree = list(self.zcells.get(name, []))
+        for p in done:
+            tree.extend(p["cells"])
+        if not tree and drop is None:
+            first = rest.pop(0); tree = list(first["cells"]); done.append(first)
+        while rest:
+            nxt = min(rest, key=lambda p: min(abs(p["cx"] - q["cx"]) + abs(p["cy"] - q["cy"]) for q in done)) if done else rest[0]
+            rest.remove(nxt)
+            target = np.zeros(2 * plane, np.uint8)
+            if tree:
+                target[np.array(tree, np.int64)] = 1
+            tx, ty = int(round(nxt["cx"] / G)), int(round(nxt["cy"] / G))
+            if done:
+                q = min(done, key=lambda q: abs(nxt["cx"] - q["cx"]) + abs(nxt["cy"] - q["cy"]))
+                tx, ty = int(round(q["cx"] / G)), int(round(q["cy"] / G))
+            hw = 0.0 if (drop is not None or name in self.zcells) else 1.0
+            end, dropped, prev = astar(passable, viaok, thru, np.array(nxt["cells"], np.int64), target, dropflat,
+                                       tx, ty, NX, NY, 14.0, hw, cost, viapen)
+            if end < 0:
+                route["fails"].append((name, nxt["ref"], nxt["num"])); continue
+            path = [end]
+            while prev[path[-1]] >= 0:
+                path.append(int(prev[path[-1]]))
+            pts = [(i // plane, (i % plane) // NY, i % NY) for i in path]
+            newvias = []
+            for a, b in zip(pts, pts[1:]):
+                if a[0] != b[0]:
+                    if not thru[a[1] * NY + a[2]]:
+                        newvias.append(a[1] * NY + a[2])
+                else:
+                    route["segs"].append((a[0], a[1] * G, a[2] * G, b[1] * G, b[2] * G, w, name))
+            if dropped:
+                newvias.append(pts[0][1] * NY + pts[0][2])
+            for v in newvias:                             # no second via of this net right beside this one
+                vm = viaok.reshape(NX, NY); x, y = v // NY, v % NY
+                vm[max(0, x - 3):x + 4, max(0, y - 3):y + 4] = 0
+            route["vias"].extend(newvias); route["cells"].extend(path)
+            tree.extend(path); tree.extend(nxt["cells"]); done.append(nxt)
+        cells = np.array(route["cells"], np.int64); vias = np.array(route["vias"], np.int64)
+        oc = cells[occ[cells]] if len(cells) else cells
+        ov = vias[sv[vias]] if len(vias) else vias
+        victims = set()
+        if len(oc) or len(ov):
+            self.hist[oc] += self.hinc; self.histV[ov] += 4.0 * self.hinc
+            near = self._disc(1.0)
+            spots = np.concatenate([oc, ov, ov + plane])
+            ids = np.unique(self.own[np.clip((spots[:, None] + near[None, :]).ravel(), 0, 2 * plane - 1)])
+            victims = {int(i) for i in ids if i not in (0, net)}
+        return route, bool(len(oc) or len(ov)), victims
+
+    def route_negotiated(self, rounds=60, price=3.0, growth=1.3):
+        import collections
+        NX, NY = self.NX, self.NY; plane = NX * NY
+        pads = self._pads(); self._padlist = pads
+        self._prepare(pads)
+        self._discs = {}
+        self.sThin = np.zeros(2 * plane, np.int16); self.sWide = np.zeros(2 * plane, np.int16); self.sVia = np.zeros(2 * plane, np.int16)
+        self.own = np.zeros(2 * plane, np.int32)
+        self.hist = np.zeros(2 * plane, np.float32); self.histV = np.zeros(plane, np.float32)
+        by_net = {}
+        for p in pads:
+            if p["net"] and not p["npth"] and "cells" in p:
+                by_net.setdefault(p["net"], []).append(p)
+        span = lambda ps: (max(p["cx"] for p in ps) - min(p["cx"] for p in ps)) + (max(p["cy"] for p in ps) - min(p["cy"] for p in ps))
+        has_area = lambda n: n in self.zcells or n in self.dropmask
+        order = sorted((n for n in by_net if len(by_net[n]) > 1 or has_area(n)), key=lambda n: (has_area(n), span(by_net[n])))
+        name_of = {v: k for k, v in self.nid.items()}
+        # nets of the small voltage groups go first and stay where they are laid: the others keep the group distance from them
+        common = {}
+        for g, c in collections.Counter(self.group_of(n) for n in order).most_common():
+            common.setdefault(g[0], g)
+        failed = []
+        for name in [n for n in order if self.group_of(n) != common[self.group_of(n)[0]]]:
+            self.hinc = 0.0
+            r, _, _ = self._soft_net(name, by_net[name], 0.0, hard=True)
+            failed += r["fails"]
+            net = self.nid[name]; g = self.group_of(name); grp = self.gid[g]; gcl = self._gcl(g)
+            self.tracks.extend(r["segs"])
+            for i in r["cells"]:
+                self._stamp_rect(i // plane, ((i % plane) // NY) * G, (i % NY) * G, r["w"] / 2, r["w"] / 2, net, grp, gcl, True)
+            for v in r["vias"]:
+                self._via((v // NY) * G, (v % NY) * G, name, net, grp, gcl)
+            order.remove(name)
+        routes = {}; dirty = list(order)
+        for rnd in range(rounds):
+            again = set()
+            for name in dirty:
+                if name in routes:
+                    self._soft_stamp(routes[name], -1)
+                self.hinc = 0.5 + 0.1 * price
+                r, clash, victims = self._soft_net(name, by_net[name], price)
+                routes[name] = r; self._soft_stamp(r, +1)
+                if clash:
+                    again.add(name); again |= {name_of[v] for v in victims}
+            nopath = sum(len(r["fails"]) for r in routes.values())
+            print(f"round {rnd + 1}: {len(dirty)} nets laid, {len(again)} still share a spot with another net, {nopath} connections without any path", flush=True)
+            if not again:
+                break
+            dirty = [n for n in order if n in again]
+            price = min(price * growth, 400.0)
+        else:
+            # out of rounds: say where the disputes are
+            spots = []
+            for name in dirty:
+                r = routes[name]; self._soft_stamp(r, -1)
+                occ = (self.sWide if r["w"] > W_THIN else self.sThin) > 0
+                mine = self.padok.ravel() == self.nid[name]
+                c = np.array(r["cells"], np.int64); c = c[occ[c] & ~mine[c]] if len(c) else c
+                self._soft_stamp(r, +1)
+                if len(c):
+                    spots.append((name, len(c), int(c[0] // plane), round(float(((c % plane) // NY).mean()) * G, 1), round(float((c % NY).mean()) * G, 1)))
+            print("disputes (net, steps, layer, x, y):", spots, flush=True)
+            # the nets still in dispute are laid once more, this time not allowed to cross anything
+            for name in dirty:
+                self._soft_stamp(routes[name], -1)
+            for name in dirty:
+                r, _, _ = self._soft_net(name, by_net[name], 0.0, hard=True)
+                routes[name] = r; self._soft_stamp(r, +1)
+        for r in routes.values():
+            self.tracks.extend(r["segs"]); failed += r["fails"]
+            self.vias.extend(((v // NY) * G, (v % NY) * G, r["name"]) for v in r["vias"])
+        # a fan-out via that ended up with tracks on one layer only, and no plane, is not needed
+        ends = collections.Counter()
+        for lay, xa, ya, xb, yb, w, name in self.tracks:
+            ends[(round(xa, 3), round(ya, 3), lay)] += 1; ends[(round(xb, 3), round(yb, 3), lay)] += 1
+        self.vias = [(x, y, name) for x, y, name in self.vias
+                     if name in self.dropmask or (ends[(round(x, 3), round(y, 3), 0)] and ends[(round(x, 3), round(y, 3), 1)])]
+        self.failed = failed
+        print(f"routing: {len(self.tracks)} track steps, {len(self.vias)} vias, not made: {failed}", flush=True)
+        return not failed
 
     def plot(self, out, win=None, scale=14):
         """Working picture of the routing: pads coloured by voltage group, tracks, areas, unmade connections in red."""
