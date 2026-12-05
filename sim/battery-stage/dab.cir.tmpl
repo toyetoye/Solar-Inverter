@@ -1,4 +1,4 @@
-* Two-way battery stage (dual active bridge), one 4 kW stage
+* Two-way battery stage (dual active bridge), one stage
 * Generated from dab.cir.tmpl by run_dab.py. Runs in ngspice; also opens in LTspice.
 * Battery side: full bridge S1-S4. Rail side: full bridge S5-S8.
 * Power is set by the phase shift between the two bridges.
@@ -6,14 +6,20 @@
 .param v1=@V1@ v2=@V2@ n=@N@ ls=@LS@ lm=400u
 .param t=@T@ td=200n thalf={t/2} pw={t/2-td}
 
-* --- battery, wiring resistance and local capacitor bank ---
+* --- battery, cable, and the stage's own capacitors ---
+* Cable and fuse: 15 mohm and 2 uH. Electrolytic bank: four 470 uF parts of about 200 mohm each.
+* Film capacitors: two 40 uF parts at the bridge.
 Vbat bat 0 {v1}
-Rbat bat bp 15m
-Vcin bp cx 0
-Cin cx cy 1880u ic={v1}
-Resr cy 0 5m
+Rbat bat b1 15m
+Lcab b1 bp 2u ic=@IAVG@
+Cel bp e1 1880u ic={v1}
+Rel e1 e2 50m
+Vcel e2 0 0
+Cf bp f1 80u ic={v1}
+Rf f1 f2 2m
+Vcf f2 0 0
 
-* --- battery-side bridge (two 12 mohm MOSFETs in parallel per position, hot) ---
+* --- battery-side bridge (two 12 mohm MOSFETs in parallel per position, hot: 6 mohm) ---
 S1 bp a g1 0 swlv
 S2 a 0 g2 0 swlv
 S3 bp b g2 0 swlv
@@ -22,21 +28,23 @@ D1 a bp dlv
 D2 0 a dlv
 D3 b bp dlv
 D4 0 b dlv
-C1 bp a 1.6n
-C2 a 0 1.6n
-C3 bp b 1.6n
-C4 b 0 1.6n
+C1 bp a 3n
+C2 a 0 3n
+C3 bp b 3n
+C4 b 0 3n
 Vg1 g1 0 PULSE(0 1 0 20n 20n {pw} {t})
 Vg2 g2 0 PULSE(0 1 {thalf} 20n 20n {pw} {t})
 
-* --- series inductor (battery-side value), winding resistance, transformer ---
+* --- series inductor (battery-side value), blocking capacitors, windings, transformer ---
 Ls a p1 {ls} ic=0
-Rpri p1 p1r 5m
+Cbp p1 p1c 40u ic=0
+Rpri p1c p1r 5m
 Lm p1r b {lm} ic={-v1*t/(4*lm)}
 Esec s1 sx p1r b {n}
 Vmeas sx s2 0
 Fpri p1r b Vmeas {-n}
-Rsec s1 c 60m
+Rsec s1 c1 60m
+Cbs c1 c 4.4u ic=0
 
 * --- rail-side bridge (80 mohm MOSFETs) ---
 S5 rp c g5 0 swhv
@@ -47,32 +55,35 @@ D5 c rp dhv
 D6 0 c dhv
 D7 s2 rp dhv
 D8 0 s2 dhv
-C5 rp c 150p
-C6 c 0 150p
-C7 rp s2 150p
-C8 s2 0 150p
+C5 rp c 400p
+C6 c 0 400p
+C7 rp s2 400p
+C8 s2 0 400p
 Vg5 g5 0 PULSE(0 1 @TD5@ 20n 20n {pw} {t})
 Vg6 g6 0 PULSE(0 1 @TD6@ 20n 20n {pw} {t})
 
 * --- rail modelled as a stiff source with a local film capacitor ---
 Vrail rr 0 {v2}
-Rrail rr rp 20m
+Rrail rr rp 5m
 Crail rp 0 10u ic={v2}
 
-.model swlv SW(vt=0.5 vh=0.05 ron=10m roff=10Meg)
-.model swhv SW(vt=0.5 vh=0.05 ron=80m roff=10Meg)
+.model swlv SW(vt=0.5 vh=0.05 ron=6m roff=10Meg)
+.model swhv SW(vt=0.5 vh=0.05 ron=150m roff=10Meg)
 .model dlv D(is=1e-12 rs=5m n=1)
 .model dhv D(is=1e-12 rs=30m n=1)
 
 .options method=gear reltol=2e-3 abstol=1e-6 vntol=1e-4
 .tran 20n @TSTOP@ @TMEAS@ 20n uic
 
-.meas tran ibat_avg AVG i(Vbat) from=@TMEAS@ to=@TSTOP@
+.meas tran pbp_avg AVG par('-v(bp)*i(Vbat)') from=@TMEAS@ to=@TSTOP@
 .meas tran irail_avg AVG i(Vrail) from=@TMEAS@ to=@TSTOP@
 .meas tran ipri_rms RMS i(Ls) from=@TMEAS@ to=@TSTOP@
 .meas tran ipri_max MAX i(Ls) from=@TMEAS@ to=@TSTOP@
+.meas tran ipri_min MIN i(Ls) from=@TMEAS@ to=@TSTOP@
 .meas tran isec_rms RMS i(Vmeas) from=@TMEAS@ to=@TSTOP@
-.meas tran icin_rms RMS i(Vcin) from=@TMEAS@ to=@TSTOP@
+.meas tran icel_rms RMS i(Vcel) from=@TMEAS@ to=@TSTOP@
+.meas tran icf_rms RMS i(Vcf) from=@TMEAS@ to=@TSTOP@
 .meas tran va_before FIND v(a) AT=@TA@
+.meas tran vbp_before FIND v(bp) AT=@TA@
 .meas tran vc_before FIND v(c) AT=@TC@
 .end

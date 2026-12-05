@@ -1,0 +1,18 @@
+(version 1)
+# Written by make_pcb.py. Battery side: 1.0 mm between voltage groups (0.5 mm at a surface-mount pad). Rail side: 2.5 mm (1.3 mm). Across the strip: 8 mm.
+# Net classes are voltage groups. The first letter is the side of the isolation barrier.
+(rule "groups on side B"
+	(condition "A.NetClass != B.NetClass && A.NetClass == 'B_*' && B.NetClass == 'B_*'")
+	(constraint clearance (min 1.0mm)))
+(rule "groups on side B, at a surface-mount pad"
+	(condition "A.NetClass != B.NetClass && A.NetClass == 'B_*' && B.NetClass == 'B_*' && (A.Pad_Type == 'SMD' || B.Pad_Type == 'SMD')")
+	(constraint clearance (min 0.5mm)))
+(rule "groups on side R"
+	(condition "A.NetClass != B.NetClass && A.NetClass == 'R_*' && B.NetClass == 'R_*'")
+	(constraint clearance (min 2.5mm)))
+(rule "groups on side R, at a surface-mount pad"
+	(condition "A.NetClass != B.NetClass && A.NetClass == 'R_*' && B.NetClass == 'R_*' && (A.Pad_Type == 'SMD' || B.Pad_Type == 'SMD')")
+	(constraint clearance (min 1.3mm)))
+(rule "isolation barrier B to R"
+	(condition "(A.NetClass == 'B_*' && B.NetClass == 'R_*') || (A.NetClass == 'R_*' && B.NetClass == 'B_*')")
+	(constraint clearance (min 8.0mm)))

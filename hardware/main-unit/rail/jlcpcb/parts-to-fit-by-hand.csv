@@ -1,0 +1,51 @@
+Designator,Part,Footprint
+C11,"1,200 uF 315 V snap-in electrolytic, 35 mm diameter, 10 mm pins, 105 C",CP_Radial_D35.0mm_P10.00mm_SnapIn
+C12,"1,200 uF 315 V snap-in electrolytic, 35 mm diameter, 10 mm pins, 105 C",CP_Radial_D35.0mm_P10.00mm_SnapIn
+C13,"1,200 uF 315 V snap-in electrolytic, 35 mm diameter, 10 mm pins, 105 C",CP_Radial_D35.0mm_P10.00mm_SnapIn
+C14,"1,200 uF 315 V snap-in electrolytic, 35 mm diameter, 10 mm pins, 105 C",CP_Radial_D35.0mm_P10.00mm_SnapIn
+C15,"1,200 uF 315 V snap-in electrolytic, 35 mm diameter, 10 mm pins, 105 C",CP_Radial_D35.0mm_P10.00mm_SnapIn
+C16,"1,200 uF 315 V snap-in electrolytic, 35 mm diameter, 10 mm pins, 105 C",CP_Radial_D35.0mm_P10.00mm_SnapIn
+C17,"1,200 uF 315 V snap-in electrolytic, 35 mm diameter, 10 mm pins, 105 C",CP_Radial_D35.0mm_P10.00mm_SnapIn
+C18,"1,200 uF 315 V snap-in electrolytic, 35 mm diameter, 10 mm pins, 105 C",CP_Radial_D35.0mm_P10.00mm_SnapIn
+C19,"1,200 uF 315 V snap-in electrolytic, 35 mm diameter, 10 mm pins, 105 C",CP_Radial_D35.0mm_P10.00mm_SnapIn
+C20,"1,200 uF 315 V snap-in electrolytic, 35 mm diameter, 10 mm pins, 105 C",CP_Radial_D35.0mm_P10.00mm_SnapIn
+C21,"1,200 uF 315 V snap-in electrolytic, 35 mm diameter, 10 mm pins, 105 C",CP_Radial_D35.0mm_P10.00mm_SnapIn
+C22,"1,200 uF 315 V snap-in electrolytic, 35 mm diameter, 10 mm pins, 105 C",CP_Radial_D35.0mm_P10.00mm_SnapIn
+C23,"1,200 uF 315 V snap-in electrolytic, 35 mm diameter, 10 mm pins, 105 C",CP_Radial_D35.0mm_P10.00mm_SnapIn
+C24,"1,200 uF 315 V snap-in electrolytic, 35 mm diameter, 10 mm pins, 105 C",CP_Radial_D35.0mm_P10.00mm_SnapIn
+C25,"1,200 uF 315 V snap-in electrolytic, 35 mm diameter, 10 mm pins, 105 C",CP_Radial_D35.0mm_P10.00mm_SnapIn
+C26,"1,200 uF 315 V snap-in electrolytic, 35 mm diameter, 10 mm pins, 105 C",CP_Radial_D35.0mm_P10.00mm_SnapIn
+C30,10u 630V film,C_Rect_L31.5mm_W20.0mm_P27.50mm_MKS4
+C31,10u 630V film,C_Rect_L31.5mm_W20.0mm_P27.50mm_MKS4
+C32,10u 630V film,C_Rect_L31.5mm_W20.0mm_P27.50mm_MKS4
+C37,10u 630V film,C_Rect_L31.5mm_W20.0mm_P27.50mm_MKS4
+C38,10u 630V film,C_Rect_L31.5mm_W20.0mm_P27.50mm_MKS4
+C39,10u 630V film,C_Rect_L31.5mm_W20.0mm_P27.50mm_MKS4
+D1,"650 V 30 A silicon-carbide diode, two halves, common cathode, TO-247-3 (C3D30065D class)",TO-247-3_Vertical_Edge
+D2,"600 V 30 A fast diode, two halves, common cathode, TO-247-3 (MUR3060WT class)",TO-247-3_Vertical_Edge
+D3,As D1,TO-247-3_Vertical_Edge
+D4,As D2,TO-247-3_Vertical_Edge
+J1,"2 x 10 pin shrouded box header, 2.54 mm (ribbon to the control board)",IDC-Header_2x10_P2.54mm_Vertical
+J2,"JST B2B-XH-A (LCSC C158012), heatsink temperature sensor",JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical
+J3,no part: plated hole for an M5 bolt and ring lug,MountingHole_5.3mm_M5_Pad_Via
+J4,no part: plated hole for an M5 bolt and ring lug,MountingHole_5.3mm_M5_Pad_Via
+J5,no part: plated hole for an M5 bolt and ring lug,MountingHole_5.3mm_M5_Pad_Via
+J6,no part: plated hole for an M5 bolt and ring lug,MountingHole_5.3mm_M5_Pad_Via
+J7,no part: plated hole for an M5 bolt and ring lug,MountingHole_5.3mm_M5_Pad_Via
+J8,no part: plated hole for an M5 bolt and ring lug,MountingHole_5.3mm_M5_Pad_Via
+J9,no part: plated hole for an M5 bolt and ring lug,MountingHole_5.3mm_M5_Pad_Via
+J10,no part: plated hole for an M5 bolt and ring lug,MountingHole_5.3mm_M5_Pad_Via
+J11,no part: plated hole for an M4 bolt and ring lug,MountingHole_4.3mm_M4_Pad_Via
+J12,no part: plated hole for an M4 bolt and ring lug,MountingHole_4.3mm_M4_Pad_Via
+J13,no part: plated hole for an M4 bolt and ring lug,MountingHole_4.3mm_M4_Pad_Via
+J14,no part: plated hole for an M4 bolt and ring lug,MountingHole_4.3mm_M4_Pad_Via
+J15,no part: plated hole for an M4 bolt and ring lug,MountingHole_4.3mm_M4_Pad_Via
+J16,no part: plated hole for an M4 bolt and ring lug,MountingHole_4.3mm_M4_Pad_Via
+J17,no part: plated hole for an M4 bolt and ring lug,MountingHole_4.3mm_M4_Pad_Via
+J18,no part: plated hole for an M4 bolt and ring lug,MountingHole_4.3mm_M4_Pad_Via
+J19,no part: plated hole for an M4 bolt and ring lug,MountingHole_4.3mm_M4_Pad_Via
+J20,no part: plated hole for an M4 bolt and ring lug,MountingHole_4.3mm_M4_Pad_Via
+Q1,"650 V 50 A IGBT, TO-247. Insulating pad, bolt to the heatsink first, then solder",TO-247-3_Vertical_Edge
+Q2,"650 V 50 A IGBT, TO-247. As Q1",TO-247-3_Vertical_Edge
+RV1,"Varistor, 20 mm disc, 550 V DC class (S20K420 class)",RV_Disc_D21.5mm_W6.3mm_P10mm
+RV2,As RV1,RV_Disc_D21.5mm_W6.3mm_P10mm

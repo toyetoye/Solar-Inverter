@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "main-unit")(type "KiCad")(uri "${KIPRJMOD}/../../common/main-unit.pretty")(options "")(descr "Footprints changed for this project"))
+)
