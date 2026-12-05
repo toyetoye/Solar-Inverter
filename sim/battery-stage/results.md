@@ -8,17 +8,17 @@ Rail = 4.2 × battery voltage, kept between 420 and 470 V.
 
 | Battery (V) | Rail (V) | Direction | Power delivered (W) | Phase shift (°) | Battery-side current RMS (A) | Battery-side peak (A) | Rail-side current RMS (A) | Ripple in each electrolytic (A RMS) | Ripple in each film capacitor (A RMS) | Loss (W) | Soft switching, battery bridge | Soft switching, rail bridge |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 80 | 420 | discharge | 4303 | 32.3 | 61.2 | 91.7 | 14.7 | 2.0 | 11.6 | 112 | yes | yes |
-| 90 | 420 | discharge | 4302 | 27.4 | 53.1 | 70.4 | 12.7 | 1.4 | 9.3 | 85 | yes | yes |
-| 100 | 420 | discharge | 4301 | 23.7 | 47.8 | 52.9 | 11.4 | 1.1 | 8.7 | 70 | yes | yes |
-| 110 | 462 | discharge | 4301 | 19.0 | 42.5 | 46.7 | 10.2 | 0.8 | 7.0 | 56 | yes | yes |
-| 117 | 470 | discharge | 4283 | 17.0 | 40.5 | 45.0 | 9.7 | 0.8 | 7.4 | 51 | yes | yes |
-| 80 | 420 | discharge | 400 | 6.0 | 22.9 | 42.3 | 5.6 | 1.7 | 10.7 | 26 | no | yes |
-| 100 | 420 | discharge | 400 | 1.0 | 4.1 | 4.5 | 1.0 | 0.0 | 1.7 | 11 | no | no |
-| 117 | 470 | discharge | 399 | -1.2 | 6.5 | 12.1 | 1.4 | 0.4 | 2.5 | 19 | yes | no |
-| 90 | 420 | charge | 4303 | -26.5 | 51.3 | 61.1 | 12.3 | 1.2 | 9.1 | 101 | yes | yes |
-| 100 | 420 | charge | 4302 | -23.9 | 47.6 | 52.8 | 11.4 | 1.2 | 9.8 | 88 | yes | yes |
-| 112 | 470 | charge | 4280 | -18.5 | 41.3 | 45.5 | 9.9 | 0.8 | 7.5 | 65 | yes | yes |
+| 80 | 420 | discharge | 4304 | 32.0 | 60.9 | 88.7 | 14.5 | 1.9 | 11.3 | 108 | yes | yes |
+| 90 | 420 | discharge | 4303 | 27.2 | 53.1 | 66.7 | 12.6 | 1.3 | 9.4 | 82 | yes | yes |
+| 100 | 420 | discharge | 4302 | 23.6 | 48.5 | 53.4 | 11.4 | 1.1 | 9.5 | 69 | yes | yes |
+| 110 | 462 | discharge | 4280 | 18.7 | 42.9 | 47.0 | 10.0 | 0.9 | 7.7 | 55 | yes | yes |
+| 117 | 470 | discharge | 4284 | 16.9 | 41.7 | 50.3 | 9.6 | 1.0 | 8.7 | 52 | yes | yes |
+| 80 | 420 | discharge | 400 | 6.0 | 20.2 | 37.7 | 5.4 | 1.5 | 9.5 | 22 | no | yes |
+| 100 | 420 | discharge | 402 | -0.6 | 5.4 | 9.2 | 1.0 | 0.2 | 1.5 | 13 | yes | no |
+| 117 | 470 | discharge | 400 | -1.5 | 10.3 | 19.1 | 1.6 | 0.7 | 4.4 | 21 | yes | no |
+| 90 | 420 | charge | 4303 | -26.5 | 51.7 | 58.9 | 12.2 | 1.2 | 9.6 | 99 | yes | yes |
+| 100 | 420 | charge | 4302 | -23.9 | 48.7 | 56.8 | 11.3 | 1.3 | 10.9 | 88 | yes | yes |
+| 112 | 470 | charge | 4300 | -18.6 | 42.6 | 50.4 | 9.9 | 1.0 | 8.8 | 67 | yes | yes |
 
 ## Solar holding the rail high with a low battery
 
@@ -26,10 +26,10 @@ Rail at 470 V whatever the battery voltage.
 
 | Battery (V) | Rail (V) | Direction | Power delivered (W) | Phase shift (°) | Battery-side current RMS (A) | Battery-side peak (A) | Rail-side current RMS (A) | Ripple in each electrolytic (A RMS) | Ripple in each film capacitor (A RMS) | Loss (W) | Soft switching, battery bridge | Soft switching, rail bridge |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 80 | 470 | discharge | 4286 | 31.6 | 64.3 | 107.5 | 15.5 | 2.7 | 14.9 | 130 | no | yes |
-| 90 | 470 | discharge | 4320 | 25.0 | 55.1 | 87.1 | 13.2 | 2.0 | 11.1 | 92 | yes | yes |
-| 80 | 470 | discharge | 400 | 6.2 | 35.9 | 64.6 | 8.7 | 2.7 | 16.6 | 56 | no | yes |
-| 90 | 470 | charge | 4281 | -22.4 | 51.6 | 76.6 | 12.4 | 1.6 | 9.5 | 100 | yes | yes |
+| 80 | 470 | discharge | 4301 | 30.3 | 63.6 | 104.2 | 15.3 | 2.5 | 14.0 | 122 | no | yes |
+| 90 | 470 | discharge | 4303 | 24.5 | 54.1 | 83.1 | 13.0 | 1.8 | 10.3 | 86 | yes | yes |
+| 80 | 470 | discharge | 400 | 6.1 | 33.2 | 60.1 | 8.5 | 2.5 | 15.4 | 49 | no | yes |
+| 90 | 470 | charge | 4301 | -22.7 | 51.2 | 72.9 | 12.3 | 1.5 | 8.9 | 97 | yes | yes |
 
 ## Series inductance 20% off target
 
@@ -37,9 +37,9 @@ Battery at 80 V, rail at 420 V, discharge. "Most the stage can deliver" is the s
 
 | Series inductance (µH) | Phase shift for full power (°) | Battery-side current RMS (A) | Battery-side peak (A) | Loss (W) | Most the stage can deliver (W) |
 |---|---|---|---|---|---|
-| 2.4 | 25.3 | 62.9 | 100.2 | 119 | 9027 |
-| 3.0 | 32.3 | 61.2 | 91.7 | 112 | 7071 |
-| 3.6 | 42.0 | 62.1 | 88.6 | 117 | 5808 |
+| 2.4 | 24.2 | 62.0 | 96.5 | 112 | 9070 |
+| 3.0 | 32.0 | 60.9 | 88.7 | 108 | 7102 |
+| 3.6 | 41.7 | 62.2 | 86.2 | 113 | 5833 |
 
 ## Light load: power against phase shift
 
@@ -47,17 +47,17 @@ Battery at 117 V, rail at 470 V. Positive power is discharge.
 
 | Phase shift (°) | Power to the rail (W) | Battery-side current RMS (A) |
 |---|---|---|
-| -6 | -832 | 9.4 |
-| -4 | -345 | 6.4 |
-| -3 | -112 | 5.7 |
-| -2 | 180 | 5.8 |
-| -1 | 473 | 6.9 |
-| 0 | 757 | 8.6 |
-| 1 | 1038 | 10.7 |
-| 2 | 1303 | 12.8 |
-| 3 | 1552 | 14.8 |
-| 4 | 1773 | 16.7 |
-| 6 | 2075 | 19.3 |
-| 8 | 2362 | 21.9 |
+| -6 | -784 | 12.3 |
+| -4 | -270 | 10.2 |
+| -3 | -10 | 9.8 |
+| -2 | 268 | 10.0 |
+| -1 | 545 | 10.8 |
+| 0 | 818 | 12.0 |
+| 1 | 1086 | 13.6 |
+| 2 | 1350 | 15.4 |
+| 3 | 1603 | 17.3 |
+| 4 | 1840 | 19.1 |
+| 6 | 2212 | 22.2 |
+| 8 | 2455 | 24.2 |
 
 Loss counts transistors, windings, capacitor resistance and the rail connection. Switching and core losses are not modelled. Battery cable loss is outside the stage and is not counted.

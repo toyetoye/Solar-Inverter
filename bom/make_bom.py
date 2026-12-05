@@ -2,7 +2,7 @@ from openpyxl import Workbook
 from openpyxl.styles import Font, Alignment, PatternFill
 from openpyxl.worksheet.table import Table, TableStyleInfo
 
-# Revision C: the main unit follows the five boards in hardware/main-unit/. Prices are still estimates.
+# Revision D: the transformers and inductors follow the designs in hardware/magnetics/. Prices are still estimates.
 HEAD = ["Section", "Item", "Quantity", "Unit cost (USD)", "Line total (USD)", "Specification or candidate part", "Notes"]
 
 main = [
@@ -10,8 +10,8 @@ main = [
  ("Battery stage", "Half-bridge gate driver, battery side", 6, 0.85, "Bootstrap type, 4 A (IRS21867S)", "Two per stage board. The battery-side controller sits on this side and times both bridges"),
  ("Battery stage", "MOSFET, rail side", 12, 3.20, "650 V, 80 mΩ or lower, fast body diode, TO-247", "Needed for two-way operation (charging)"),
  ("Battery stage", "Isolated dual gate driver, rail side", 6, 2.20, "Reinforced isolation (UCC21520DW); 15 V from the control board, bootstrap for the upper switches", "Two per stage board. Carries the timing across the isolation barrier"),
- ("Battery stage", "Power transformer, 4.3 kW", 3, 28.00, "Ferrite, PQ65-class core, ratio 4.2, litz wire, small core gap", "Custom part; reinforced insulation; provides battery isolation"),
- ("Battery stage", "Series inductor", 3, 6.50, "About 53 µH on the rail side (3.0 µH seen from the battery side), 18 A RMS, no saturation below 30 A", "Custom part; within 20% of target"),
+ ("Battery stage", "Power transformer, 4.3 kW", 3, 30.00, "Ferrite E 65/32/27 core (N87) with a 0.05 mm spacer; 5 turns of copper foil 38 × 0.25 mm; 21 turns of triple-insulated litz wire, 420 strands of 0.1 mm", "Custom part; build sheet in hardware/magnetics/. The litz wire's insulation is the barrier between the battery and the mains side"),
+ ("Battery stage", "Series inductor", 3, 16.00, "52 µH on the rail side: ferrite E 65/32/27 core (N87) with a 2.5 mm centre gap, 12 turns of the transformer's litz wire. 15 A RMS, holds its value to 30 A", "Custom part; build sheet in hardware/magnetics/. With the transformer's leakage the stage has 53 µH, within 20% of target"),
  ("Battery stage", "Blocking capacitor set", 3, 9.00, "Battery winding 4 × 10 µF 250 V; rail winding 2 × 2.2 µF 630 V; polypropylene", "Keeps DC out of the transformer. Four 10 µF parts share the current better than two 20 µF and fit the board"),
  ("Battery stage", "Film capacitor, battery side", 6, 4.20, "40 µF 250 V polypropylene, 15 A RMS or more", "Two per stage, next to the bridge; carries most of the ripple"),
  ("Battery stage", "Bulk capacitor, battery side", 12, 1.30, "470 µF 160 V, low ESR, 105 °C", "Four per stage"),
@@ -28,7 +28,7 @@ main = [
  ("Rail", "Balancing and discharge set", 1, 9.50, "Balancing resistors and an 800 V switch on the rail board; 1 kΩ 100 W aluminium-clad resistor bolted to the case", "Keeps the series pairs equal; empties the rail in about 15 s after shutdown"),
  ("Rail", "Film capacitor", 9, 1.80, "10 µF 630 V polypropylene", "One on each stage board, four on the bridge board, two on the rail board"),
  ("Solar inputs", "DC isolator switch", 1, 16.00, "4-pole rotary, 600 V DC or more, 25 A, lockable", "Both strings; lets the unit be made safe in daylight"),
- ("Solar inputs", "Boost inductor", 2, 16.00, "About 0.8 mH, 20 A RMS, no saturation below 28 A, sendust toroid", "Custom part; one per string"),
+ ("Solar inputs", "Boost inductor", 2, 24.00, "0.8 mH, 18 A: amorphous cut core AMCC-63 with two coil formers, 60 turns of litz wire, 100 strands of 0.3 mm. 0.95 T at 28 A", "Custom part, one per string; build sheet in hardware/magnetics/. Priced for a core from a Chinese maker"),
  ("Solar inputs", "Boost switch", 2, 2.80, "650 V 50 A IGBT, TO-247", ""),
  ("Solar inputs", "Boost diode", 2, 3.20, "650 V 30 A silicon-carbide Schottky, two halves in one TO-247 (C3D30065D class)", ""),
  ("Solar inputs", "Bypass diode", 2, 0.80, "600 V 30 A, two halves in one TO-247 (MUR3060WT class)", "Carries current when panel voltage is above the rail"),
@@ -41,7 +41,7 @@ main = [
  ("Output stage", "IGBT, bridge and freewheel", 10, 3.60, "650 V 75 A with fast diode, TO-247", "One 12 kVA bridge: two in parallel in each of four positions, plus two freewheel switches"),
  ("Output stage", "Isolated dual gate driver", 3, 2.20, "Reinforced isolation (UCC21520DW)", ""),
  ("Output stage", "Isolated gate-drive supply", 4, 7.50, "15 V in, +15 V and −5 V out, 2 W (Murata MGJ2D151505SC)", "One each for the two upper positions and the freewheel pair, one shared by the lower positions. A bought part instead of a designed supply"),
- ("Output stage", "Filter inductor", 2, 22.00, "0.35 mH, 55 A RMS, no saturation below 90 A", "Custom part; one in the live line and one in the neutral line"),
+ ("Output stage", "Filter inductor", 2, 38.00, "0.35 mH, 55 A RMS, holds its value to 90 A: amorphous cut core AMCC-125 with two coil formers, 44 turns of flat copper wire 5.6 × 4.0 mm (1.4 kg)", "Custom part, one in the live line and one in the neutral line; build sheet in hardware/magnetics/. Priced for a core from a Chinese maker"),
  ("Output stage", "Filter capacitor", 2, 2.20, "4.7 µF 310 V AC film, X2, humidity-rated grade (9.4 µF together)", "Ordinary film capacitors lose capacitance in damp heat"),
  ("Output stage", "Filter damping branch", 1, 4.60, "4 × 4.7 µF 310 V AC film (humidity-rated) in series with a 3.3 Ω 25 W resistor bolted to the case", "Stops the filter ringing against electronic loads; about 7 W of loss"),
  ("Output stage", "Varistor across the filter capacitor", 1, 0.60, "20 mm, 300 V AC class", "Absorbs the spike when a house breaker opens under load"),
@@ -135,7 +135,8 @@ other = [
 notes = [
  "What these numbers are",
  "All prices are estimates for quantities in the low hundreds, not supplier quotes. Every candidate part must be checked against its datasheet and current stock before ordering.",
- "Revision C. The main unit now follows the five boards in hardware/main-unit/. Board prices are estimates by area for quantities in the low hundreds: a handful of prototypes costs several times more per board, and the JLCPCB site gives the real figure.",
+ "Revision D. The transformers and inductors now follow the designs in hardware/magnetics/: the cores, wire and turns are named, and their prices are re-estimated from the materials. This adds about $83 to the main unit. Changes from revision C: transformer on a ferrite E 65/32/27 core; series inductor on the same core size instead of a small ring; boost and filter inductors on amorphous cut cores instead of powder rings.",
+ "Revision C. The main unit follows the five boards in hardware/main-unit/. Board prices are estimates by area for quantities in the low hundreds: a handful of prototypes costs several times more per board, and the JLCPCB site gives the real figure.",
  "Changes from revision B: five boards instead of one; bought supply modules instead of designed ones; bought isolated gate supplies for the output bridge; shunts instead of Hall sensors for the solar currents; one size of output relay; the battery-side controller is the 64-pin part; no separate memory chip (the controllers' own memory is used).",
  "Battery cells (32 × EVE LF280K), assembly labour, testing, certification and shipping are not included.",
  "",
@@ -151,7 +152,7 @@ notes = [
  "Metal battery enclosure (about $75), heat barriers between cells (about $10 a module), a second over-voltage protector on each module, arc detection on the solar inputs, and the certified earth-leakage sensor.",
  "",
  "Custom parts",
- "Items marked 'Custom part' have to be designed and made to order: the circuit boards, transformers, inductors, copper bars, heatsink and enclosure. The circuit boards have ordering files in the hardware folder; the others do not yet have drawings.",
+ "Items marked 'Custom part' have to be designed and made to order: the circuit boards, transformers, inductors, copper bars, heatsink and enclosure. The circuit boards have ordering files in the hardware folder, and the transformers and inductors have build sheets in hardware/magnetics/. The copper bars, heatsink and enclosure do not yet have drawings.",
 ]
 
 wb = Workbook()

@@ -3,7 +3,7 @@
 * Battery side: full bridge S1-S4. Rail side: full bridge S5-S8.
 * Power is set by the phase shift between the two bridges.
 
-.param v1=@V1@ v2=@V2@ n=@N@ ls=@LS@ lm=400u
+.param v1=@V1@ v2=@V2@ n=@N@ ls=@LS@ lm=90u
 .param t=@T@ td=200n thalf={t/2} pw={t/2-td}
 
 * --- battery, cable, and the stage's own capacitors ---
@@ -35,16 +35,21 @@ C4 b 0 3n
 Vg1 g1 0 PULSE(0 1 0 20n 20n {pw} {t})
 Vg2 g2 0 PULSE(0 1 {thalf} 20n 20n {pw} {t})
 
-* --- series inductor (battery-side value), blocking capacitors, windings, transformer ---
-Ls a p1 {ls} ic=0
+* --- blocking capacitors, transformer, series inductor ---
+* The transformer and inductor are the parts designed in hardware/magnetics: magnetising
+* inductance 90 uH on the battery winding, and the series inductor on the rail side
+* (ls is its value seen from the battery side). Rpri: battery winding 2.1 mohm plus capacitor
+* and bars. Rsec: rail winding 21.6 mohm, inductor 12.3 mohm, capacitor and board 15 mohm.
+Vpri a p1 0
 Cbp p1 p1c 40u ic=0
 Rpri p1c p1r 5m
 Lm p1r b {lm} ic={-v1*t/(4*lm)}
 Esec s1 sx p1r b {n}
 Vmeas sx s2 0
 Fpri p1r b Vmeas {-n}
-Rsec s1 c1 60m
-Cbs c1 c 4.4u ic=0
+Rsec s1 c1 49m
+Ls c1 c2 {ls*n*n} ic=0
+Cbs c2 c 4.4u ic=0
 
 * --- rail-side bridge (80 mohm MOSFETs) ---
 S5 rp c g5 0 swhv
@@ -77,9 +82,9 @@ Crail rp 0 10u ic={v2}
 
 .meas tran pbp_avg AVG par('-v(bp)*i(Vbat)') from=@TMEAS@ to=@TSTOP@
 .meas tran irail_avg AVG i(Vrail) from=@TMEAS@ to=@TSTOP@
-.meas tran ipri_rms RMS i(Ls) from=@TMEAS@ to=@TSTOP@
-.meas tran ipri_max MAX i(Ls) from=@TMEAS@ to=@TSTOP@
-.meas tran ipri_min MIN i(Ls) from=@TMEAS@ to=@TSTOP@
+.meas tran ipri_rms RMS i(Vpri) from=@TMEAS@ to=@TSTOP@
+.meas tran ipri_max MAX i(Vpri) from=@TMEAS@ to=@TSTOP@
+.meas tran ipri_min MIN i(Vpri) from=@TMEAS@ to=@TSTOP@
 .meas tran isec_rms RMS i(Vmeas) from=@TMEAS@ to=@TSTOP@
 .meas tran icel_rms RMS i(Vcel) from=@TMEAS@ to=@TSTOP@
 .meas tran icf_rms RMS i(Vcf) from=@TMEAS@ to=@TSTOP@

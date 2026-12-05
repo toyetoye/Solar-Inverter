@@ -193,13 +193,14 @@ def island_op(p_out, vb, pf=1.0, pv=()):
     """Operating point when the inverter alone carries p_out watts of load from the battery (and any solar)."""
     i = p_out / pf / 230.0
     p_pv = sum(p for p, v in pv)
-    return dict(vb=vb, p_bat=(p_out * 1.022 + 60.0) - p_pv * 0.985, i_bridge=i, i_out=i, i_grid=0.0, pv=list(pv))
+    return dict(vb=vb, p_bat=(p_out * 1.022 + 90.0) - p_pv * 0.985, i_bridge=i, i_out=i, i_grid=0.0, pv=list(pv))
 
 
 def charge_op(p_chg, vb, p_pass=0.0):
     """Grid present: p_chg watts into the battery stages from the grid, p_pass watts passed through to loads."""
     i_b = p_chg / 0.975 / 230.0
-    return dict(vb=vb, p_bat=-p_chg, i_bridge=i_b, i_out=p_pass / 230.0, i_grid=i_b + p_pass / 230.0, pv=[])
+    return dict(vb=vb, p_bat=-p_chg, i_bridge=i_b, i_out=p_pass / 230.0, i_grid=i_b + p_pass / 230.0, pv=[],
+                running=p_chg > 1.0)
 
 
 def max_power(unit, t_in, vb, pf=1.0):

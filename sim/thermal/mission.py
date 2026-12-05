@@ -100,7 +100,8 @@ def run(key, grid_blocks=GRID_BLOCKS, room_ua=60.0, load_scale=1.0, soc0=0.6, fa
                 grid_chg = max(0.0, min(want, 63.0 * 230.0 - p_load))
                 p_bat = -(pv_used + grid_chg)
                 i_b = grid_chg / 0.975 / 230.0
-                op = dict(vb=ocv, p_bat=p_bat, i_bridge=i_b, i_out=p_load / 230.0, i_grid=i_b + p_load / 230.0)
+                op = dict(vb=ocv, p_bat=p_bat, i_bridge=i_b, i_out=p_load / 230.0, i_grid=i_b + p_load / 230.0,
+                          running=i_b > 0.05)      # the bridge is stopped while the grid feeds the loads alone
             else:
                 served = p_load
                 if soc < 0.03:
@@ -109,11 +110,11 @@ def run(key, grid_blocks=GRID_BLOCKS, room_ua=60.0, load_scale=1.0, soc0=0.6, fa
                     served = min(p_load, 800.0)
                 elif soc < 0.30:
                     served = 0.7 * p_load
-                need = served * 1.022 + 60.0
+                need = served * 1.022 + 90.0
                 pv_used = min(pv_avail * 0.985, need + room_chg)
                 p_bat = need - pv_used
                 i_b = served / 230.0
-                op = dict(vb=ocv, p_bat=p_bat, i_bridge=i_b, i_out=i_b, i_grid=0.0)
+                op = dict(vb=ocv, p_bat=p_bat, i_bridge=i_b, i_out=i_b, i_grid=0.0, running=served > 0.0)
             i_bat = p_bat / ocv / 0.975 if p_bat > 0 else p_bat * 0.975 / ocv
             vb = min(max(ocv - i_bat * R_PACK, 80.0), 117.0)
             op["vb"] = vb
