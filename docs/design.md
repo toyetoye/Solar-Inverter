@@ -1,6 +1,6 @@
 # Design summary
 
-Revision C. This records the design after four reviews (two red-team reviews, GPT and Gemini) and after the main unit's boards were drawn. The reasons for each review change are in `docs/review/findings.md`. Costs and part choices are in `bom/`. The boards are in `hardware/`.
+Revision D. This records the design after four reviews (two red-team reviews, GPT and Gemini), after the main unit's boards were drawn, and after its transformers and inductors were designed. The reasons for each review change are in `docs/review/findings.md`. Costs and part choices are in `bom/`. The boards and the wound parts are in `hardware/`.
 
 Nothing here has been built or tested.
 
@@ -37,13 +37,14 @@ The three outputs add up to 12 kVA and share one bridge, so the total is limited
 - Transformer ratio 4.2. Series inductance 3.0 µH seen from the battery side, built as about 53 µH on the rail side, within 20%.
 - Each stage has two 40 µF film capacitors at the battery-side bridge as well as four electrolytics. The film parts carry most of the ripple current.
 - Both windings have a blocking capacitor, the core has a small gap, and each stage has a current sensor that reads DC. Together these stop a small timing error from saturating the transformer.
+- The transformer is a ferrite E 65/32/27 core with 5 turns of copper foil on the battery side and 21 turns of triple-insulated litz wire on the rail side; that wire is the safety barrier. The series inductor is 12 turns on the same core size with a 2.5 mm gap. Build sheets are in `hardware/magnetics/`.
 - Each stage has its own 80 A fuse.
 - The battery-side controller times both bridges of all three stages. Signals to the rail-side bridges cross the isolation through reinforced isolated drivers.
 - Battery-side transistors are 200 V parts. If the measured turn-off spike passes 160 V, they change to 250 V parts.
 - Short-term rating: 5.2 kW per stage and 200 A from the battery for up to 1 second. A 12 kW load needs about 12.4 kW from the stages, so without this any overshoot would shed an output. The winding current is then 71 A RMS and 96 A peak.
 - At light load one stage runs and the others stop. Below about 500 W the running stage works in bursts. The control loop works on measured current, because the simulation shows a calculated phase is wrong at light load.
 
-Simulation results are in `sim/battery-stage/`. Loss per stage at full power is 115 to 165 W including switching and core loss (`sim/thermal/`).
+Simulation results are in `sim/battery-stage/`. Loss per stage at full power is 100 to 180 W including switching and core loss (`sim/thermal/`).
 
 ### Rail
 
@@ -56,6 +57,7 @@ Simulation results are in `sim/battery-stage/`. Loss per stage at full power is 
 ### Solar stage
 
 - One boost stage per string, feeding the rail. A bypass diode carries the current when the string voltage is above the rail.
+- Each boost inductor is 0.8 mH: 60 turns of litz wire on an amorphous metal cut core (size AMCC-63). It loses 16 to 22 W at full sun.
 - A lockable DC isolator switch on both strings.
 - Boost diodes are 30 A silicon-carbide parts.
 - No string fuses: with two separate inputs, one string cannot feed a fault in the other.
@@ -64,8 +66,8 @@ Simulation results are in `sim/battery-stage/`. Loss per stage at full power is 
 ### Output stage
 
 - One 12 kVA bridge with two extra freewheel switches (the arrangement known as HERIC). It uses ten 650 V 75 A transistors: two in parallel in each of four positions, plus the two freewheel switches.
-- One 0.35 mH inductor in the live line and one in the neutral line. Rated 55 A RMS, no saturation below 90 A.
-- The 10 µF filter capacitor has a damping branch across it: 20 µF in series with 3.3 Ω. Without it the filter rings against electronic loads. A varistor across the capacitor absorbs the spike when a house breaker opens under load.
+- One 0.35 mH inductor in the live line and one in the neutral line. Rated 55 A RMS; the inductance holds to 90 A. Each is 44 turns of flat wire on an amorphous metal cut core (size AMCC-125) and loses about 37 W at full power.
+- The 9.4 µF filter capacitor has a damping branch across it: 18.8 µF in series with 3.3 Ω. Without it the filter rings against electronic loads. A varistor across the capacitor absorbs the spike when a house breaker opens under load.
 - The filter capacitors are a humidity-rated grade.
 - This arrangement keeps the voltage between the panels and earth steady, which keeps leakage current through the panels low. That matters because the solar inputs are not isolated from the AC side.
 - The bridge feeds a shared AC bus. The grid and the three outputs all connect to this bus through relays.
@@ -200,6 +202,22 @@ What changed when the boards were drawn:
 - The battery-side controller is the 64-pin part.
 - The output filter capacitor is 9.4 µF and the damping branch 18.8 µF, from 4.7 µF parts.
 
+
+## Transformers and inductors
+
+Designed in `hardware/magnetics/`, with a build sheet, a drawing and tests for each. All figures are calculated; none is measured.
+
+| Part | Per unit | Core | Winding | Heat at full power |
+|---|---|---|---|---|
+| Battery-stage transformer, 4.3 kW | 3 | Ferrite E 65/32/27 | 5 turns of copper foil; 21 turns of triple-insulated litz wire | 17 to 20 W |
+| Battery-stage series inductor, 52 µH | 3 | Ferrite E 65/32/27 with a 2.5 mm gap | 12 turns of the same litz wire | 6 to 14 W |
+| Solar boost inductor, 0.8 mH | 2 | Amorphous metal cut core AMCC-63 | 60 turns of litz wire | 16 to 22 W |
+| Output filter inductor, 0.35 mH | 2 | Amorphous metal cut core AMCC-125 | 44 turns of flat wire 5.6 × 4.0 mm | 37 W |
+
+- The transformer's magnetising inductance is 90 µH, set by a 0.05 mm spacer in each leg. Its leakage, about 1.5 µH, counts toward the stage's 53 µH.
+- The boost and filter inductors use amorphous metal cores because they need far less copper than powder cores of the same rating. Their cost is heat near the gaps from the switching ripple. Litz wire in the boost inductor and a band left clear of copper in the filter inductor keep that down.
+- With these parts in place of the earlier guesses, full-power heat rises by 25 to 30 W and idle draw from 61 to 94 W. The unit still holds 12 kW in a 50 °C room.
+
 ## Protection that does not depend on software
 
 - Main battery fuse, one fuse per battery stage, grid fuse, and a fuse on every output and every cell sense lead.
@@ -217,14 +235,14 @@ What changed when the boards were drawn:
 
 Estimates from `sim/thermal/`, not measurements.
 
-- Heat at 12 kW is 520 to 670 W, which is 95 to 96% efficient. With the output on and nothing connected the unit draws about 60 W.
+- Heat at 12 kW is 550 to 680 W, which is about 95% efficient. With the output on and nothing connected the unit draws about 94 W. About 30 W of that is ripple heat in the two filter inductors, an estimate that the first prototype must check.
 - The unit holds 12 kW continuously up to a 50 °C room with a clean filter. The hottest junction is then 94 °C against a 125 °C limit.
-- The transformers are the first parts to overheat when airflow falls, so each has its own temperature sensor. With the filter half blocked the unit holds 11.8 kW at 45 °C.
+- The filter inductors and the transformers are the first parts to overheat when airflow falls, so each has its own temperature sensor. The filter inductors have the least margin: 13 K at 12 kW in a 50 °C room. With the filter half blocked the unit holds 11.7 kW at 45 °C.
 - The heatsink runs only 12 to 14 K above the room at full power. It can probably be made smaller once a prototype has been measured.
 - Fans report their speed. If both stop, power is limited to 2 kW within 5 minutes. Fans stop when the unit is cool.
 - Air inlets have washable dust filters. The firmware compares temperature rise with power and warns when the filter needs cleaning.
 - Rail capacitor life is over 20 years in a 40 °C room.
-- At 1,200 m altitude the transformers run 4 to 5 K hotter. No change is needed.
+- At 1,200 m altitude the transformers run about 4 K hotter. No change is needed.
 - The unit is for indoor use: an enclosure that keeps fingers out, with filtered air inlets. It is not weatherproof.
 
 ## Humidity and dust
@@ -238,8 +256,8 @@ Estimates from `sim/thermal/`, not measurements.
 
 ## Battery temperature
 
-- Cell temperature decides battery life: EVE gives 8,000 cycles at 25 °C and 3,000 at 45 °C. In the simulated days the cells average 33 °C in Lagos and 43 °C on a record day in the north.
-- Put the battery in the coolest shaded, ventilated place available, and not in a small closed room with the inverter. The inverter adds about 4 kWh of heat a day.
+- Cell temperature decides battery life: EVE gives 8,000 cycles at 25 °C and 3,000 at 45 °C. In the simulated days the cells average 34 °C in Lagos and 44 °C on a record day in the north.
+- Put the battery in the coolest shaded, ventilated place available, and not in a small closed room with the inverter. The inverter adds 4 to 5 kWh of heat a day.
 - New cells stay under their 60 °C limit at 12 kW for two hours in a 45 °C room. Aged cells may not, so the firmware reduces battery power above 50 °C and stops at 58 °C.
 - Charging stops below 0 °C.
 
@@ -270,7 +288,7 @@ Found in `sim/system/` and `sim/thermal/`. The cases named failed until the beha
 - By default the bridge does not feed the AC bus while the grid relays are closed. Feeding it needs a proper islanding test first.
 - When the battery contactor opens during charging, the battery stages stop within half a millisecond.
 - Grid loss is detected in about 2 ms from the waveform. The break at the outputs is then set by the relays: 10 to 16 ms typically, up to 32 ms with slow relays.
-- Power is reduced on transformer, heatsink and cell temperature, and shared over all three battery stages when the transformers are hot.
+- Power is reduced on transformer, filter inductor, heatsink and cell temperature, and shared over all three battery stages when the transformers are hot.
 
 ## Settings that matter in Nigeria
 
@@ -305,8 +323,11 @@ The personal build leaves these out. Board space, connectors or mounting points 
 - Main unit boards: all five pass KiCad's rule checks, but no person has reviewed the layouts and nothing is built. Order prototypes only. The list of what is unchecked is in `hardware/main-unit/README.md`.
 - The owner still has to agree to the changes listed under "Boards of the main unit".
 - Choose the three supply modules. The one fed from the rail must accept up to 520 V DC.
-- Drawings for the parts off the boards: transformers, inductors, the grid relay plate, heatsink and enclosure.
-- An economy mode for very light load. The unit is only 75% efficient at 300 W.
-- A heat run on the first prototype, with sensors on the transformers, the freewheel pair and the capacitors.
+- Transformers and inductors: make one of each from the build sheets in `hardware/magnetics/` and run the tests listed there before winding the rest. Nothing is built or measured yet.
+- Measure the idle draw and the filter inductor temperature on the first prototype. The 94 W idle figure rests on the least certain estimate in the wound-part designs.
+- Choose the 63 A interference-filter choke once the filter as a whole is designed.
+- Drawings for the other parts off the boards: the grid relay plate, heatsink and enclosure.
+- An economy mode for very light load. The unit is only 71% efficient at 300 W.
+- A heat run on the first prototype, with sensors on the transformers, the inductors, the freewheel pair and the capacitors.
 - Relays faster than 6 ms to open would shorten the break on grid loss. Worth checking when the relay is chosen.
 - Every candidate part needs checking against its datasheet and stock.

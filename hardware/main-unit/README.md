@@ -78,8 +78,9 @@ Control board, other connectors:
 
 These are wired in by hand and bolted to the case or heatsink. They are in the parts list (`../../bom/`).
 
-- Three transformers and three 53 µH series inductors, one set per battery stage.
+- Three transformers and three series inductors, one set per battery stage. The transformer's foil ends bolt to lugs J7 and J8 of the stage board. Its litz winding goes through the series inductor to lugs J11 and J12. Its temperature sensor plugs into J4.
 - Two 0.8 mH solar boost inductors and two 0.35 mH output filter inductors.
+- These wound parts are designed in `../magnetics/`, with a build sheet and tests for each.
 - The 1 kΩ 100 W bleed resistor and the 3.3 Ω 25 W filter damping resistor.
 - The four grid relays, the neutral-to-earth relay, the start-up limiter with its bypass relay, the fuses and the surge arresters.
 - The battery contactor, pre-charge relay and resistor, battery fuse and the 100 µΩ shunt.
